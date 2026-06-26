@@ -1,0 +1,2987 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="BUS GAMES — powered by Claude. A tiny mobile arcade made on the ride to work. Game #1: Junie's Backyard: Poop Patrol.">
+<meta name="theme-color" content="#101319">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bus Games">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' rx='16' fill='%23101319'/%3E%3Crect x='8' y='14' width='48' height='30' rx='7' fill='%23ffc933' stroke='%233d2b14' stroke-width='2'/%3E%3Crect x='13' y='20' width='10' height='9' rx='2' fill='%23bfe9ff'/%3E%3Crect x='27' y='20' width='10' height='9' rx='2' fill='%23bfe9ff'/%3E%3Crect x='41' y='20' width='10' height='9' rx='2' fill='%23bfe9ff'/%3E%3Crect x='9' y='34' width='46' height='6' fill='%23e8590c'/%3E%3Ccircle cx='20' cy='47' r='7' fill='%23262626'/%3E%3Ccircle cx='44' cy='47' r='7' fill='%23262626'/%3E%3Ccircle cx='20' cy='47' r='3' fill='%23aeb6bd'/%3E%3Ccircle cx='44' cy='47' r='3' fill='%23aeb6bd'/%3E%3C/svg%3E">
+<title>BUS GAMES — powered by Claude</title>
+<style>
+/* ============================ RESET / SHELL ============================ */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;background:#101319}
+body{overflow-x:hidden;overflow-y:hidden;overscroll-behavior:none;color:#fff;
+ font-family:"Arial Rounded MT Bold","Helvetica Rounded","Trebuchet MS","Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+ -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{display:block}
+button{font-family:inherit}
+
+/* -------- home / menu -------- */
+#menu{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+ -webkit-overflow-scrolling:touch;touch-action:pan-y;z-index:10;
+ background:radial-gradient(120% 70% at 50% -8%,#22344e 0%,#131a26 55%,#0d1118 100%)}
+#wrap{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(18px + env(safe-area-inset-bottom,0px));
+ padding-left:calc(16px + env(safe-area-inset-left,0px));padding-right:calc(16px + env(safe-area-inset-right,0px))}
+#lockup{position:relative;text-align:center;padding-top:8px}
+#t1{font-size:clamp(42px,13.5vw,66px);font-weight:900;letter-spacing:-2px;line-height:.94;color:#ffd43b;
+ -webkit-text-stroke:2px #2b1d0e;paint-order:stroke fill;
+ text-shadow:0 4px 0 #b3541e,0 7px 0 rgba(0,0,0,.55),0 12px 26px rgba(0,0,0,.6)}
+#t2{margin-top:8px;font-size:15.5px;font-weight:900;letter-spacing:2px;color:#d6c4ff}
+#t2 .spark{display:inline-block;color:#ffe066;animation:tw 1.8s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.45;transform:scale(.85) rotate(0deg)}50%{opacity:1;transform:scale(1.18) rotate(20deg)}}
+#t3{margin-top:5px;font-size:11.5px;font-weight:700;font-style:italic;opacity:.5;letter-spacing:.5px}
+#muteBtn{position:absolute;right:9px;top:9px;z-index:3;width:42px;height:42px;border-radius:14px;
+ border:2px solid rgba(255,255,255,.5);background:rgba(20,30,45,.45);color:#fff;font-size:19px;
+ -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+ touch-action:manipulation;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#muteBtn:active{transform:translateY(2px)}
+/* pre-unlock state: pulse the speaker + show a tiny hint until the first tap unlocks audio */
+#muteBtn.lock{border-color:#ffd43b;animation:sndpulse 1.15s ease-in-out infinite}
+@keyframes sndpulse{0%{box-shadow:0 0 0 0 rgba(255,212,59,.75);transform:scale(1)}
+ 70%{box-shadow:0 0 0 11px rgba(255,212,59,0);transform:scale(1.07)}
+ 100%{box-shadow:0 0 0 0 rgba(255,212,59,0);transform:scale(1)}}
+#muteHint{position:absolute;right:6px;top:56px;z-index:3;pointer-events:none;white-space:nowrap;
+ font-size:9.5px;font-weight:900;letter-spacing:1px;color:#2b1d0e;background:#ffd43b;
+ border:2px solid #2b1d0e;border-radius:99px;padding:3px 8px 4px;box-shadow:0 2px 0 rgba(0,0,0,.4)}
+#muteHint.off{display:none}
+#hero{margin:16px 0 6px;height:178px;border-radius:22px;overflow:hidden;position:relative;
+ border:3px solid rgba(255,255,255,.1);box-shadow:0 8px 0 rgba(0,0,0,.4),0 18px 40px rgba(0,0,0,.45);background:#6fb6e2}
+#heroCv{width:100%;height:100%}
+#libhdr{display:flex;align-items:baseline;justify-content:space-between;margin:18px 2px 2px}
+#libhdr .lh1{font-size:13px;font-weight:900;letter-spacing:3px;opacity:.6}
+#libhdr .lh2{font-size:11px;font-weight:800;opacity:.35}
+
+/* -------- game cards -------- */
+.gcard{display:flex;align-items:center;gap:13px;width:100%;min-height:96px;padding:12px 14px;margin:12px 0;
+ background:linear-gradient(180deg,#242e42,#1a2231);border:2px solid rgba(255,255,255,.12);border-radius:24px;
+ box-shadow:0 6px 0 rgba(0,0,0,.4);cursor:pointer;position:relative;text-align:left;
+ transition:transform .06s,box-shadow .06s;touch-action:pan-y}
+.gcard.pressed{transform:translateY(4px) scale(.99);box-shadow:0 2px 0 rgba(0,0,0,.4)}
+.thumb{width:78px;height:78px;border-radius:18px;flex:0 0 auto;background:#0d3b13;
+ border:2px solid rgba(255,255,255,.18);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.gmeta{flex:1;min-width:0}
+.gt{font-size:16.5px;font-weight:900;line-height:1.2;letter-spacing:-.3px}
+.badge{display:inline-block;font-size:9.5px;font-weight:900;background:#e8590c;color:#fff;border-radius:99px;
+ padding:2px 7px 3px;margin-left:7px;vertical-align:2px;letter-spacing:1px;box-shadow:0 2px 0 rgba(0,0,0,.35);white-space:nowrap}
+.badge.new{background:#2f9e44}
+.lockico{margin-left:7px;font-size:14px;vertical-align:-1px}
+.gb{font-size:12.5px;opacity:.72;margin-top:4px;font-weight:700;line-height:1.3}
+.gs{font-size:12px;font-weight:900;color:#ffd43b;margin-top:6px;letter-spacing:.4px}
+.gcard.locked .gs{color:#9aa5b1}
+.chev{font-size:18px;opacity:.4;flex:0 0 auto;padding-left:2px}
+.gcard.locked{filter:saturate(.25);opacity:.62;background:linear-gradient(180deg,#1d2430,#171c25);cursor:default}
+.gcard.shake{animation:shk .42s linear}
+@keyframes shk{0%,100%{transform:translateX(0)}18%{transform:translateX(-8px) rotate(-1deg)}38%{transform:translateX(7px) rotate(1deg)}
+ 58%{transform:translateX(-5px)}78%{transform:translateX(3px)}}
+#foot{text-align:center;font-size:10.5px;font-weight:700;opacity:.35;margin-top:22px;letter-spacing:1px;line-height:1.8}
+
+/* -------- shell toast + home button -------- */
+#shellToast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom,0px));z-index:80;
+ transform:translateX(-50%) translateY(18px);opacity:0;pointer-events:none;
+ background:#fffdf2;color:#2f2418;font-weight:900;font-size:14px;padding:11px 19px;border-radius:99px;
+ border:3px solid #2f2418;box-shadow:0 5px 0 rgba(0,0,0,.45);max-width:88vw;text-align:center;
+ transition:opacity .16s ease,transform .2s ease}
+#shellToast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#homeBtn{display:none;position:fixed;z-index:60;left:calc(8px + env(safe-area-inset-left,0px));
+ top:calc(7px + env(safe-area-inset-top,0px));width:42px;height:42px;border-radius:13px;
+ border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#fff;font-size:19px;line-height:1;
+ align-items:center;justify-content:center;touch-action:manipulation;cursor:pointer;
+ -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#homeBtn.on{display:flex}
+#homeBtn:active{transform:scale(.93)}
+
+/* -------- game layer (the root handed to mount()) -------- */
+#gameLayer{display:none;position:fixed;inset:0;z-index:40;touch-action:none;overflow:hidden;background:#1d4a20}
+#gameLayer.on{display:block}
+
+/* ============================ GAME 1: Junie's Backyard (scoped .jpp) ============================ */
+.jpp{font-family:"Arial Rounded MT Bold","Helvetica Rounded","Trebuchet MS","Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+ -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.jpp canvas{display:block}
+.jpp #cv{position:absolute;inset:0;touch-action:none}
+.jpp #hud{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;gap:6px;
+ padding:6px 10px;padding-top:calc(6px + env(safe-area-inset-top,0px));
+ padding-left:calc(56px + env(safe-area-inset-left,0px));
+ background:linear-gradient(180deg,rgba(18,48,21,.96),rgba(18,48,21,.8));
+ border-bottom:3px solid rgba(0,0,0,.35);color:#fff;pointer-events:none}
+.jpp #lives{font-size:20px;letter-spacing:1px;min-width:70px}
+.jpp #lives .dead{opacity:.22;filter:grayscale(1)}
+.jpp #mid{flex:1;text-align:center;line-height:1}
+.jpp #score{font-size:30px;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.45)}
+.jpp #sub{font-size:10px;opacity:.85;letter-spacing:1px;margin-top:2px;font-weight:700}
+/* day widget (replaces the old raw timer): "DAY N" + a tiny day-progress meter */
+.jpp #dayw{min-width:78px;text-align:right;line-height:1;padding-right:2px}
+.jpp #dayn{font-size:15px;font-weight:900;letter-spacing:.5px;color:#ffd43b;text-shadow:0 2px 0 rgba(0,0,0,.45)}
+.jpp #daybar{position:relative;height:8px;margin-top:4px;border-radius:99px;background:rgba(0,0,0,.45);
+ border:1px solid rgba(255,255,255,.3);overflow:visible}
+.jpp #dayfill{position:absolute;left:0;top:0;bottom:0;width:0%;border-radius:99px;display:block;
+ background:linear-gradient(90deg,#74c0fc,#ffd43b 55%,#e8590c)}
+.jpp #daysun{position:absolute;top:-7px;left:0;margin-left:-7px;font-size:11px;line-height:1;
+ filter:drop-shadow(0 1px 0 rgba(0,0,0,.5))}
+.jpp #mute{pointer-events:auto;width:40px;height:40px;border-radius:12px;border:2px solid rgba(255,255,255,.3);
+ background:rgba(0,0,0,.25);font-size:18px;color:#fff;touch-action:manipulation;flex:0 0 auto;cursor:pointer}
+.jpp #toasts{position:absolute;left:0;right:0;top:calc(var(--hudh,56px) + 8px);z-index:6;pointer-events:none;
+ display:flex;flex-direction:column;align-items:center;gap:4px}
+.jpp .toast{background:rgba(18,30,18,.84);color:#fff;font-weight:800;font-size:14px;padding:6px 14px;border-radius:99px;
+ animation:tin 1.6s ease-out forwards;border:2px solid rgba(255,255,255,.22);max-width:88vw;text-align:center}
+@keyframes tin{0%{opacity:0;transform:translateY(10px) scale(.7)}12%{opacity:1;transform:translateY(0) scale(1.06)}
+22%{transform:scale(1)}68%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
+.jpp #bigalert{position:absolute;left:0;right:0;top:24%;text-align:center;font-size:min(14vw,62px);font-weight:900;
+ color:#ff2d2d;-webkit-text-stroke:2px #fff;text-shadow:0 4px 0 rgba(0,0,0,.35);z-index:7;pointer-events:none;
+ opacity:0;letter-spacing:-1px}
+.jpp #bigalert.show{animation:ba .95s ease-out forwards}
+@keyframes ba{0%{opacity:0;transform:scale(.4) rotate(-6deg)}12%{opacity:1;transform:scale(1.2) rotate(2deg)}
+26%{transform:scale(1)}72%{opacity:1}100%{opacity:0;transform:scale(1.06)}}
+.jpp .ov{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:16px;
+ background:rgba(12,36,15,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.jpp .ov.hidden{display:none}
+.jpp .card{background:#fffdf2;border:4px solid #2f2418;border-radius:26px;box-shadow:0 10px 0 rgba(0,0,0,.35);
+ padding:18px 16px;text-align:center;max-width:420px;width:100%;max-height:96%;overflow:auto;color:#2f2418}
+.jpp .ttl{font-size:clamp(34px,11vw,52px);font-weight:900;line-height:.92;letter-spacing:-1px;color:#2f6f33;
+ text-shadow:0 3px 0 rgba(0,0,0,.12)}
+.jpp .sub2{font-size:clamp(15px,5vw,22px);font-weight:900;color:#8a5a2b;margin-top:6px;letter-spacing:2px}
+.jpp #tdog{display:block;margin:4px auto 0;width:220px;height:130px;max-width:82%}
+.jpp .how{font-size:16px;font-weight:800;margin:6px 0;color:#333}
+.jpp .cred{font-size:11.5px;color:#7d7568;line-height:1.5;margin:6px 0 14px}
+.jpp .tap{font-size:23px;font-weight:900;color:#fff;background:#e8590c;border-radius:99px;padding:14px 10px;
+ animation:pulse 1.1s ease-in-out infinite;box-shadow:0 5px 0 #a83b00;cursor:pointer}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.jpp .ttl2{font-size:clamp(36px,12vw,54px);font-weight:900;color:#c92a2a;line-height:1}
+.jpp .loser{font-size:18px;font-weight:800;color:#999;margin-bottom:10px}
+.jpp .fs{font-size:34px;font-weight:900;line-height:1.1}
+.jpp .fb{font-size:15px;font-weight:800;color:#888;margin:2px 0 4px}
+.jpp #newbest{font-size:13px;font-weight:900;color:#e8590c;letter-spacing:2px;min-height:18px}
+.jpp #verdict{font-size:15px;font-weight:700;color:#46412f;margin:8px 0 16px;line-height:1.35}
+.jpp .btnrow{display:flex;gap:10px}
+.jpp #again{font-size:20px;font-weight:900;color:#fff;background:#2f9e44;border:none;border-radius:99px;
+ padding:14px 10px;box-shadow:0 5px 0 #1b6b2c;touch-action:manipulation;cursor:pointer;flex:1.35;min-width:0}
+.jpp #menubtn{font-size:16px;font-weight:900;color:#fff;background:#5c7cfa;border:none;border-radius:99px;
+ padding:14px 8px;box-shadow:0 5px 0 #3b5bdb;touch-action:manipulation;cursor:pointer;flex:1;min-width:0;white-space:nowrap}
+/* v1.2 — title day framing, "made it to day N", end-of-day recap card */
+.jpp .daypill{display:inline-block;font-size:14px;font-weight:900;letter-spacing:3px;color:#fff;background:#5c7cfa;
+ border-radius:99px;padding:5px 16px 6px;margin:6px 0 10px;box-shadow:0 3px 0 #3b5bdb}
+.jpp .fday{font-size:15px;font-weight:900;color:#5c7cfa;margin:3px 0 4px;letter-spacing:1px}
+.jpp #recap{background:rgba(6,9,26,.3)}
+.jpp .dcomp{font-size:11.5px;font-weight:900;letter-spacing:2.5px;color:#8a5a2b;margin-bottom:4px}
+.jpp .dnum{font-size:clamp(38px,12vw,56px);font-weight:900;line-height:.92;letter-spacing:-1px;color:#2f6f33;
+ text-shadow:0 3px 0 rgba(0,0,0,.12)}
+.jpp .rstats{margin:12px 0 6px;border:3px solid #e6dcc7;border-radius:18px;padding:7px 13px;background:#fbf6e7;text-align:left}
+.jpp .rrow{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:800;color:#5c5446;padding:4px 2px}
+.jpp .rrow b{font-size:19px;color:#2f2418}
+.jpp .rrow+.rrow{border-top:2px dashed #e6dcc7}
+.jpp #rquip{font-size:14px;font-weight:700;font-style:italic;color:#8a7f6a;margin:6px 6px 14px;line-height:1.35;min-height:18px}
+.jpp .nttl{font-size:12px;font-weight:900;letter-spacing:4px;color:#b3541e;margin-bottom:7px}
+.jpp #nextday{width:100%;font-size:21px;font-weight:900;color:#fff;background:#e8590c;border:none;border-radius:99px;
+ padding:15px 10px;box-shadow:0 5px 0 #a83b00;touch-action:manipulation;cursor:pointer;animation:pulse 1.1s ease-in-out infinite}
+.jpp .rsub{font-size:11.5px;font-weight:800;color:#a08c6e;margin-top:9px;letter-spacing:1px}
+</style>
+
+<div id="menu">
+  <div id="wrap">
+    <div id="lockup">
+      <div id="t1">BUS GAMES</div>
+      <div id="t2">powered by Claude <span class="spark">&#10022;</span></div>
+      <div id="t3">made on the ride to work</div>
+    </div>
+    <div id="hero"><canvas id="heroCv"></canvas><button id="muteBtn" data-muteui aria-label="toggle sound">&#128266;</button><div id="muteHint">tap for sound</div></div>
+    <div id="libhdr"><span class="lh1">GAME LIBRARY</span><span class="lh2">tap a card to ride</span></div>
+    <div id="lib"></div>
+    <div id="foot">v1.3<br>&#128652; Bus Games &middot; powered by Claude</div>
+  </div>
+</div>
+
+<div id="gameLayer"></div>
+<button id="homeBtn" aria-label="back to menu">&#127968;</button>
+<div id="shellToast"></div>
+
+<script>
+'use strict';
+/* ===========================================================================================
+   BUS GAMES — powered by Claude
+   A tiny single-file mobile arcade shell + game registry.
+
+   HOW TO ADD A GAME (5 steps)
+   ---------------------------
+   1. Pick an id and a best-score key, e.g. id:'rad-racer', bestKey:'bg_best_radracer'.
+      Add any CSS your game needs to the <style> block above, scoped under one unique
+      class (game #1 uses `.jpp`) so nothing leaks into the shell or other games.
+   2. Below the shell block (and ABOVE the final `BusGames.init()` call) add:
+         BusGames.register({ id, title, blurb, badge, bestKey, drawThumb, mount });
+      The shell builds the card, routes taps, shows the floating 🏠 button, and
+      refreshes "★ Best" from localStorage — you never touch the menu DOM.
+   3. drawThumb(ctx, w, h, t) paints the card's little animated thumbnail every frame
+      (t = seconds). Fill the whole w×h; DPR scaling is already applied by the shell.
+   4. mount(root, api) must build ALL of its DOM inside `root`, run its own rAF loop,
+      and return { destroy() } which: cancels the loop, removes every listener it added
+      outside `root` (window/document/visualViewport), and disconnects its audio nodes.
+      Bump window.__BG_DEBUG.rafLoops ++ when your loop starts and -- in destroy so
+      leaks are detectable. The `api` you get:
+         api.exit()        -> tear this game down and return to the menu
+         api.audio.ctx     -> the ONE shared AudioContext (unlocked by the shell on the
+                              first touchend/pointerup/click anywhere). NEVER create your
+                              own AudioContext — a second context starts 'suspended' on
+                              iOS and is silent. Always route through api.audio.master.
+         api.audio.master  -> GainNode to connect to (global mute lives here)
+         api.audio.muted   -> boolean;  api.audio.toggle()  flips global mute
+         api.audio.noise() -> shared 1s white-noise AudioBuffer
+         api.save(k,v) / api.load(k) -> namespaced localStorage ("busgames."+k)
+         api.toast(msg)    -> shell-level toast
+   5. Write your high score through api.save(bestKey, n). The card's "★ Best" line
+      reads the exact same key, so it updates the moment the player comes home.
+      (v1.2) Optionally also register bestDayKey:'bg_bestday_yourgame' and save the
+      deepest level/day you reached to it — the card then shows "★ Best: N · Day M".
+   =========================================================================================== */
+
+window.__BG_DEBUG = { rafLoops: 0, mounts: 0, destroys: 0 };
+
+var BusGames = (function () {
+  var TAU = Math.PI * 2;
+  var SFONT = '"Arial Rounded MT Bold","Helvetica Rounded","Trebuchet MS","Nunito",system-ui,-apple-system,sans-serif';
+  var NS = 'busgames.';
+  function $(id) { return document.getElementById(id); }
+  function save(k, v) { try { localStorage.setItem(NS + k, String(v)); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(NS + k); } catch (e) { return null; } }
+
+  /* ---------- tiny canvas helpers (shared) ---------- */
+  function ell(c, x, y, rx, ry, rot) { c.beginPath(); c.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), rot || 0, 0, TAU); }
+  function cir(c, x, y, r) { c.beginPath(); c.arc(x, y, Math.max(0.1, r), 0, TAU); }
+  function rr(c, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    c.beginPath(); c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+  }
+  function hsh(n) { var x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+
+  /* ================================ AUDIO (one shared context) ================================
+     MOBILE / iOS RULES (v1.1) — do not regress these:
+     1. UNLOCK MUST HAPPEN INSIDE AN ACTIVATION-BEARING GESTURE. For touch input,
+        `pointerdown` / `touchstart` are NOT user-activation events; only touchend /
+        pointerup / click / keydown are. v1.0 unlocked on pointerdown only, so on
+        iOS the AudioContext stayed 'suspended' forever (it worked with a mouse).
+        unlock() is therefore wired (capture phase) to touchend+pointerup+click+keydown
+        on `document`, and is re-run on EVERY gesture until ctx.state === 'running'.
+     2. THE iPHONE RING/SILENT SWITCH mutes all Web Audio in Safari's default
+        "ambient" audio session — even after a perfect unlock. Keeping a silent,
+        looping <audio> element actually PLAYING flips the session to "playback",
+        which ignores the switch and makes Web Audio audible too. That element is
+        `audio.keepEl` (a data: URI of zero samples). Never remove it; restart it on
+        gestures / visibilitychange if iOS pauses it.
+     3. iOS can move the context to 'interrupted' (call, lock, backgrounding), so
+        every "is it on?" check uses  state !== 'running'  — not  === 'suspended'.
+     4. ONE AudioContext for the whole app. Games connect into audio.master.
+     ============================================================================================ */
+  var MASTER_VOL = 0.9;
+  function silentWavURI() {
+    /* tiny valid WAV: 44-byte RIFF header + 0.25s of 16-bit mono silence @ 8kHz */
+    var SR = 8000, N = 2000, b = new Uint8Array(44 + N * 2), p = 0;
+    function str(s) { for (var i = 0; i < s.length; i++) b[p++] = s.charCodeAt(i); }
+    function u32(v) { b[p++] = v & 255; b[p++] = (v >> 8) & 255; b[p++] = (v >> 16) & 255; b[p++] = (v >> 24) & 255; }
+    function u16(v) { b[p++] = v & 255; b[p++] = (v >> 8) & 255; }
+    str('RIFF'); u32(36 + N * 2); str('WAVE');
+    str('fmt '); u32(16); u16(1); u16(1); u32(SR); u32(SR * 2); u16(2); u16(16);
+    str('data'); u32(N * 2);                 /* sample bytes are already zero */
+    var s = '';
+    for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+    return 'data:audio/wav;base64,' + btoa(s);
+  }
+  var audio = {
+    ctx: null, master: null, muted: false, unlocked: false, keepEl: null,
+    _nb: null, _honked: false, _gestured: false, _warned: false,
+    /* create the context + master bus (no gesture needed for creation) */
+    _ensure: function () {
+      if (this.ctx) return true;
+      try {
+        var C = window.AudioContext || window.webkitAudioContext;
+        if (!C) return false;
+        this.ctx = new C();
+        this.master = this.ctx.createGain();
+        this.master.gain.value = this.muted ? 0 : MASTER_VOL;
+        this.master.connect(this.ctx.destination);
+      } catch (e) { this.ctx = null; this.master = null; return false; }
+      return true;
+    },
+    /* the silent, looping, always-playing <audio> (iOS silent-switch workaround) */
+    _keepAlive: function () {
+      var a = this.keepEl;
+      if (!a) {
+        try {
+          a = document.createElement('audio');
+          a.setAttribute('playsinline', ''); a.setAttribute('webkit-playsinline', '');
+          a.playsInline = true; a.loop = true; a.preload = 'auto';
+          a.src = silentWavURI();
+          a.style.cssText = 'position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none';
+          (document.body || document.documentElement).appendChild(a);
+          this.keepEl = a;
+        } catch (e) { return; }
+      }
+      if (a.paused) { try { var p = a.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+    },
+    _onRunning: function () {
+      if (this.unlocked) return;
+      this.unlocked = true;
+      syncMuteUI();
+      if (!this._honked) { this._honked = true; this.honk(); } /* audible "sound works!" */
+    },
+    /* Robust unlock. MUST be invoked synchronously from inside a touchend /
+       pointerup / click / keydown handler at least once. Safe to call repeatedly. */
+    unlock: function () {
+      if (!this._ensure()) return;
+      this._keepAlive();
+      var self = this;
+      if (this.ctx.state !== 'running') {
+        try {
+          var p = this.ctx.resume();
+          if (p && p.then) p.then(function () { self._onRunning(); }, function () {});
+        } catch (e) {}
+        if (this.ctx.state === 'running') this._onRunning();
+      } else this._onRunning();
+      if (!this._gestured) {
+        this._gestured = true;
+        setTimeout(function () {
+          if (!self._warned && (!self.ctx || self.ctx.state !== 'running')) {
+            self._warned = true;
+            showToast('🔇 Sound blocked by browser — try tapping again');
+          }
+        }, 1000);
+      }
+    },
+    noise: function () {
+      if (!this.ctx) return null;
+      if (!this._nb) {
+        var len = this.ctx.sampleRate, b = this.ctx.createBuffer(1, len, this.ctx.sampleRate), d = b.getChannelData(0);
+        for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        this._nb = b;
+      }
+      return this._nb;
+    },
+    setMuted: function (m) {
+      this.muted = !!m; save('bg_mute', m ? '1' : '0');
+      if (this.master) this.master.gain.value = m ? 0 : MASTER_VOL;
+      syncMuteUI();
+    },
+    toggle: function () { this.setMuted(!this.muted); },
+    blip: function () {
+      if (!this.ctx || !this.master) return;
+      var ac = this.ctx, t = ac.currentTime + 0.01;
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(720, t); o.frequency.exponentialRampToValueAtTime(1240, t + 0.07);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.35, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+      o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.15);
+    },
+    buzz: function () {
+      if (!this.ctx || !this.master) return;
+      var ac = this.ctx, t = ac.currentTime + 0.01;
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'square'; o.frequency.setValueAtTime(170, t); o.frequency.exponentialRampToValueAtTime(105, t + 0.16);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.22, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+      o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.24);
+    },
+    honk: function () {
+      if (!this.ctx || !this.master) return;
+      var ac = this.ctx, ms = this.master, t = ac.currentTime + 0.05;
+      function hn(t0, f) {
+        var fs = [f, f * 1.26], i;
+        for (i = 0; i < 2; i++) {
+          var o = ac.createOscillator(), g = ac.createGain();
+          o.type = i ? 'sawtooth' : 'square'; o.frequency.value = fs[i];
+          g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(i ? 0.16 : 0.3, t0 + 0.02);
+          g.gain.setValueAtTime(i ? 0.16 : 0.3, t0 + 0.1);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.18);
+          o.connect(g); g.connect(ms); o.start(t0); o.stop(t0 + 0.22);
+        }
+      }
+      hn(t, 392); hn(t + 0.23, 330); /* honk-HONK */
+    }
+  };
+  audio.muted = (load('bg_mute') === '1');
+
+  function syncMuteUI() {
+    var els = document.querySelectorAll('[data-muteui]'), i;
+    var pre = !audio.unlocked && !audio.muted; /* pulsing "tap for sound" state */
+    for (i = 0; i < els.length; i++) {
+      els[i].textContent = audio.muted ? '🔇' : '🔊';
+      if (els[i].classList) els[i].classList.toggle('lock', pre);
+    }
+    var h = $('muteHint');
+    if (h) h.classList.toggle('off', !pre);
+  }
+
+  /* ================================ REGISTRY + ROUTING ================================ */
+  var games = [], byId = {}, current = null;
+  function register(g) { games.push(g); byId[g.id] = g; }
+
+  var api = {
+    exit: function () { exitGame(); },
+    audio: audio,
+    save: save,
+    load: load,
+    toast: showToast
+  };
+
+  var menuEl, layer, homeBtn, libEl, heroCv, toastEl;
+
+  function launch(id) {
+    var g = byId[id];
+    if (!g || g.locked || current) return;
+    stopMenu();
+    menuEl.style.display = 'none';
+    layer.classList.add('on');
+    homeBtn.classList.add('on');
+    var inst = null;
+    try { inst = g.mount(layer, api); } catch (err) {
+      (window.console && console.error && console.error(err));
+      layer.innerHTML = ''; layer.className = ''; homeBtn.classList.remove('on');
+      menuEl.style.display = ''; layoutMenu(); startMenu();
+      showToast('That cartridge is dusty 😅'); return;
+    }
+    current = { g: g, inst: inst };
+    window.__BG_DEBUG.mounts++;
+  }
+  function exitGame() {
+    if (!current) return;
+    var c = current; current = null;
+    try { if (c.inst && c.inst.destroy) c.inst.destroy(); }
+    catch (err) { (window.console && console.error && console.error(err)); }
+    window.__BG_DEBUG.destroys++;
+    layer.innerHTML = '';
+    layer.classList.remove('jpp');
+    layer.classList.remove('on');
+    layer.removeAttribute('style');
+    homeBtn.classList.remove('on');
+    menuEl.style.display = '';
+    refreshBest();
+    layoutMenu();
+    startMenu();
+  }
+
+  /* ================================ MENU UI ================================ */
+  var toastTimer = 0;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.remove('show'); void toastEl.offsetWidth; toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 1700);
+  }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+  /* pointer-events tap helper: instant, but cancels if the finger pans (so the list can scroll) */
+  function tapify(el, fn) {
+    var pid = null, sx = 0, sy = 0, moved = false;
+    el.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      pid = e.pointerId; sx = e.clientX; sy = e.clientY; moved = false;
+      el.classList.add('pressed');
+      try { el.setPointerCapture(pid); } catch (_) {}
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (pid === null || e.pointerId !== pid) return;
+      if (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10) { moved = true; el.classList.remove('pressed'); }
+    });
+    function up(e) {
+      if (pid === null || e.pointerId !== pid) return;
+      el.classList.remove('pressed'); pid = null;
+      if (!moved && e.type === 'pointerup') fn();
+    }
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+  }
+
+  function buildLib() {
+    libEl.innerHTML = '';
+    for (var i = 0; i < games.length; i++) {
+      (function (g) {
+        var el = document.createElement('div');
+        el.className = 'gcard' + (g.locked ? ' locked' : '');
+        el.setAttribute('data-id', g.id);
+        el.setAttribute('role', 'button');
+        var badges = '';
+        if (g.locked) badges = '<span class="lockico">🔒</span>';
+        else {
+          if (g.badge) badges += '<span class="badge">' + esc(g.badge) + '</span>';
+          badges += '<span class="badge new">NEW</span>';
+        }
+        el.innerHTML =
+          '<canvas class="thumb"></canvas>' +
+          '<div class="gmeta">' +
+            '<div class="gt">' + esc(g.title) + badges + '</div>' +
+            '<div class="gb">' + esc(g.blurb) + '</div>' +
+            '<div class="gs">' + (g.locked ? esc(g.sub || 'Coming soon')
+              : ('★ Best: <b data-best="' + g.bestKey + '">0</b>' +
+                 (g.bestDayKey ? ' · Day <b data-bestday="' + g.bestDayKey + '">1</b>' : ''))) + '</div>' +
+          '</div>' +
+          (g.locked ? '' : '<div class="chev">▶</div>');
+        libEl.appendChild(el);
+        g._cv = el.querySelector('.thumb');
+        g._el = el;
+        tapify(el, function () {
+          if (g.locked) {
+            el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+            audio.buzz(); showToast('Still in the shop 🚌🔧');
+          } else { audio.blip(); launch(g.id); }
+        });
+      })(games[i]);
+    }
+  }
+  function refreshBest() {
+    var els = document.querySelectorAll('[data-best]'), i, n;
+    for (i = 0; i < els.length; i++) {
+      n = parseInt(load(els[i].getAttribute('data-best')) || '0', 10) || 0;
+      els[i].textContent = n;
+    }
+    /* optional second stat: deepest day reached (games that register a bestDayKey) */
+    els = document.querySelectorAll('[data-bestday]');
+    for (i = 0; i < els.length; i++) {
+      n = parseInt(load(els[i].getAttribute('data-bestday')) || '1', 10) || 1;
+      els[i].textContent = Math.max(1, n);
+    }
+  }
+
+  /* ================================ MENU CANVASES (DPR-correct) ================================ */
+  var hero = null;
+  function fitCanvas(cvEl) {
+    var r = cvEl.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 3);
+    var w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
+    var pw = Math.max(1, Math.round(w * dpr)), ph = Math.max(1, Math.round(h * dpr));
+    if (cvEl.width !== pw || cvEl.height !== ph) { cvEl.width = pw; cvEl.height = ph; }
+    var c = cvEl.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { c: c, w: w, h: h };
+  }
+  function layoutMenu() {
+    if (!heroCv) return;
+    hero = fitCanvas(heroCv);
+    for (var i = 0; i < games.length; i++) if (games[i]._cv) games[i]._tc = fitCanvas(games[i]._cv);
+  }
+
+  /* ---------- the animated bus vignette ---------- */
+  function cloud(c, x, y, r) {
+    cir(c, x, y, r); c.fill();
+    cir(c, x - r * 0.9, y + r * 0.25, r * 0.7); c.fill();
+    cir(c, x + r * 0.95, y + r * 0.2, r * 0.78); c.fill();
+    cir(c, x + r * 0.25, y - r * 0.45, r * 0.6); c.fill();
+  }
+  function drawWheel(c, x, y, r, ang) {
+    c.fillStyle = '#23272b'; cir(c, x, y, r); c.fill();
+    c.fillStyle = '#3d444b'; cir(c, x, y, r * 0.62); c.fill();
+    c.fillStyle = '#aeb6bd'; cir(c, x, y, r * 0.42); c.fill();
+    c.save(); c.translate(x, y); c.rotate(ang);
+    c.strokeStyle = '#5b636b'; c.lineWidth = Math.max(1.5, r * 0.16); c.lineCap = 'round';
+    c.beginPath(); c.moveTo(-r * 0.38, 0); c.lineTo(r * 0.38, 0);
+    c.moveTo(0, -r * 0.38); c.lineTo(0, r * 0.38); c.stroke();
+    c.restore();
+    c.strokeStyle = 'rgba(255,255,255,0.25)'; c.lineWidth = Math.max(1, r * 0.1);
+    c.beginPath(); c.arc(x, y, r * 0.82, -2.4, -1.1); c.stroke();
+  }
+  function drawBus(c, cx, gy, t, k) {
+    var bw = 168 * k, bh = 60 * k;
+    var bob = Math.sin(t * 4.7) * 1.4 * k;
+    var x = cx - bw / 2, y = gy - bh - 11 * k + bob;
+    /* exhaust puffs */
+    var i, pp;
+    for (i = 0; i < 3; i++) {
+      pp = ((t * 0.85 + i * 0.34) % 1);
+      c.globalAlpha = (1 - pp) * 0.3;
+      c.fillStyle = '#e7eef3';
+      cir(c, x - 7 * k - pp * 30 * k, y + bh - 7 * k - pp * 12 * k, (3 + pp * 7) * k); c.fill();
+    }
+    c.globalAlpha = 1;
+    /* shadow */
+    c.fillStyle = 'rgba(0,0,0,0.22)'; ell(c, cx, gy + 2 * k, bw * 0.56, 5 * k); c.fill();
+    /* body */
+    c.lineJoin = 'round';
+    c.fillStyle = '#ffc933'; c.strokeStyle = '#3d2b14'; c.lineWidth = 2.6 * k;
+    rr(c, x, y, bw, bh, 11 * k); c.fill(); c.stroke();
+    /* destination sign */
+    c.fillStyle = '#2b333c'; rr(c, x + bw - 64 * k, y + 4 * k, 56 * k, 12.5 * k, 3.5 * k); c.fill();
+    c.fillStyle = '#ffe066'; c.font = '900 ' + Math.max(6, Math.round(7.4 * k)) + 'px ' + SFONT;
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('BUS GAMES', x + bw - 36 * k, y + 10.6 * k);
+    /* passenger window band */
+    var wy = y + 19 * k, wh = 19 * k, ww = 24 * k, gap = 6 * k, wx = x + 8 * k, n = 3, j;
+    for (j = 0; j < n; j++) {
+      c.fillStyle = '#bfe9ff'; rr(c, wx + j * (ww + gap), wy, ww, wh, 4 * k); c.fill();
+      c.strokeStyle = '#3d2b14'; c.lineWidth = 1.6 * k; rr(c, wx + j * (ww + gap), wy, ww, wh, 4 * k); c.stroke();
+    }
+    /* passengers: a rider with headphones (window 0) + a happy dog (window 2) */
+    var hx0 = wx + ww / 2, hy0 = wy + wh * 0.62;
+    c.save(); c.beginPath(); rr(c, wx, wy, ww, wh, 4 * k); c.clip();
+    c.fillStyle = '#f3c08b'; cir(c, hx0, hy0, 5.6 * k); c.fill();
+    c.fillStyle = '#4a3422'; ell(c, hx0, hy0 - 3.2 * k, 5.8 * k, 3.4 * k); c.fill();
+    c.strokeStyle = '#2b333c'; c.lineWidth = 1.6 * k;
+    c.beginPath(); c.arc(hx0, hy0 - 1 * k, 6.4 * k, Math.PI + 0.35, TAU - 0.35); c.stroke();
+    c.fillStyle = '#2b333c'; ell(c, hx0 - 6 * k, hy0, 2 * k, 3 * k); c.fill(); ell(c, hx0 + 6 * k, hy0, 2 * k, 3 * k); c.fill();
+    c.fillStyle = '#3b3f45'; rr(c, hx0 - 2.4 * k, hy0 + 4.4 * k, 4.8 * k, 6 * k, 1 * k); c.fill();
+    c.restore();
+    var hx2 = wx + 2 * (ww + gap) + ww / 2, hy2 = wy + wh * 0.66;
+    c.save(); c.beginPath(); rr(c, wx + 2 * (ww + gap), wy, ww, wh, 4 * k); c.clip();
+    c.fillStyle = '#262626'; cir(c, hx2, hy2, 5.4 * k); c.fill();
+    ell(c, hx2 - 5 * k, hy2 - 4 * k, 2.2 * k, 4 * k, -0.5); c.fill();
+    ell(c, hx2 + 5 * k, hy2 - 4 * k, 2.2 * k, 4 * k, 0.5); c.fill();
+    c.fillStyle = '#4d4d4d'; ell(c, hx2, hy2 + 2.2 * k, 3.4 * k, 2.4 * k); c.fill();
+    c.fillStyle = '#ff7ab8'; ell(c, hx2 + 1 * k, hy2 + 4.4 * k, 1.6 * k, 1.6 * k + Math.abs(Math.sin(t * 6)) * 1.2 * k); c.fill();
+    c.fillStyle = '#fff'; cir(c, hx2 - 2 * k, hy2 - 1.4 * k, 1.5 * k); c.fill(); cir(c, hx2 + 2 * k, hy2 - 1.4 * k, 1.5 * k); c.fill();
+    c.fillStyle = '#111'; cir(c, hx2 - 1.8 * k, hy2 - 1.4 * k, 0.8 * k); c.fill(); cir(c, hx2 + 2.2 * k, hy2 - 1.4 * k, 0.8 * k); c.fill();
+    c.restore();
+    /* door */
+    var dx2 = wx + n * (ww + gap) + 1 * k;
+    c.fillStyle = '#e6b32a'; rr(c, dx2, wy - 1 * k, 17 * k, bh - 26 * k, 3 * k); c.fill();
+    c.strokeStyle = '#3d2b14'; c.lineWidth = 1.6 * k; rr(c, dx2, wy - 1 * k, 17 * k, bh - 26 * k, 3 * k); c.stroke();
+    c.beginPath(); c.moveTo(dx2 + 8.5 * k, wy - 1 * k); c.lineTo(dx2 + 8.5 * k, wy - 1 * k + bh - 26 * k); c.stroke();
+    /* windshield */
+    c.fillStyle = '#bfe9ff'; c.strokeStyle = '#3d2b14'; c.lineWidth = 1.8 * k;
+    c.beginPath();
+    c.moveTo(x + bw - 5 * k, y + 20 * k); c.lineTo(x + bw - 5 * k, y + bh - 18 * k);
+    c.lineTo(x + bw - 22 * k, y + bh - 18 * k); c.lineTo(x + bw - 22 * k, y + 20 * k); c.closePath();
+    c.fill(); c.stroke();
+    /* stripe */
+    c.fillStyle = '#e8590c'; c.fillRect(x + 2.2 * k, y + bh - 15 * k, bw - 4.4 * k, 7 * k);
+    /* headlight + bumper */
+    c.fillStyle = '#fff3bf'; cir(c, x + bw - 4 * k, y + bh - 9 * k, 3.4 * k); c.fill();
+    c.strokeStyle = '#3d2b14'; c.lineWidth = 1.4 * k; cir(c, x + bw - 4 * k, y + bh - 9 * k, 3.4 * k); c.stroke();
+    /* wheels (don't bob — suspension!) */
+    drawWheel(c, x + 34 * k, gy - 9 * k, 12 * k, t * 9);
+    drawWheel(c, x + bw - 40 * k, gy - 9 * k, 12 * k, t * 9);
+  }
+  function drawHero(c, w, h, t) {
+    var i, k;
+    var horizon = h * 0.6;
+    /* sky */
+    var g = c.createLinearGradient(0, 0, 0, horizon);
+    g.addColorStop(0, '#3f97d4'); g.addColorStop(1, '#c8ecff');
+    c.fillStyle = g; c.fillRect(0, 0, w, horizon + 1);
+    /* sun */
+    var sx = w * 0.85, sy = h * 0.2;
+    c.save(); c.translate(sx, sy); c.rotate(t * 0.2);
+    c.strokeStyle = 'rgba(255,236,140,0.75)'; c.lineWidth = 3; c.lineCap = 'round';
+    for (i = 0; i < 9; i++) {
+      var a = i / 9 * TAU;
+      c.beginPath(); c.moveTo(Math.cos(a) * 21, Math.sin(a) * 21); c.lineTo(Math.cos(a) * 29, Math.sin(a) * 29); c.stroke();
+    }
+    c.restore();
+    c.fillStyle = '#ffe066'; cir(c, sx, sy, 16); c.fill();
+    c.fillStyle = '#fff3bf'; cir(c, sx, sy, 10); c.fill();
+    /* clouds */
+    c.fillStyle = 'rgba(255,255,255,0.94)';
+    for (i = 0; i < 3; i++) {
+      var span = w + 170;
+      var cxp = ((i * 197 - t * (9 + i * 7)) % span + span) % span - 85;
+      cloud(c, cxp, h * (0.11 + i * 0.1), 13 + i * 4);
+    }
+    /* far buildings (slow parallax) */
+    var bp = 44, spd = 22, u = t * spd, first = Math.floor(u / bp) - 1, nB = Math.ceil(w / bp) + 3;
+    for (i = 0; i < nB; i++) {
+      k = first + i;
+      var bx = k * bp - u, r1 = hsh(k);
+      if (r1 > 0.82) { /* tree */
+        c.fillStyle = '#5d9c6c';
+        cir(c, bx + 18, horizon - 22, 13); c.fill();
+        cir(c, bx + 11, horizon - 14, 9); c.fill();
+        cir(c, bx + 26, horizon - 13, 9); c.fill();
+        c.fillStyle = '#7a5230'; c.fillRect(bx + 16, horizon - 12, 4, 12);
+      } else {
+        var bh2 = 18 + r1 * 36, bwd = bp - 7;
+        c.fillStyle = '#86b8d3'; c.fillRect(bx, horizon - bh2, bwd, bh2 + 1);
+        c.fillStyle = 'rgba(255,255,255,0.5)';
+        for (var wy2 = horizon - bh2 + 5; wy2 < horizon - 6; wy2 += 9)
+          for (var wx2 = bx + 5; wx2 < bx + bwd - 5; wx2 += 11) c.fillRect(wx2, wy2, 4, 4);
+      }
+    }
+    /* sidewalk + road */
+    c.fillStyle = '#a7b2bb'; c.fillRect(0, horizon, w, 9);
+    c.fillStyle = '#8d979f'; c.fillRect(0, horizon + 7, w, 2);
+    c.fillStyle = '#414a53'; c.fillRect(0, horizon + 9, w, h - horizon - 9);
+    c.fillStyle = '#333b43'; c.fillRect(0, horizon + 9, w, 3);
+    /* telephone poles + sagging wire */
+    var ps = 138, pspd = 95, pu = t * pspd, pf = Math.floor(pu / ps) - 1, nP = Math.ceil(w / ps) + 3;
+    var topY = h * 0.16;
+    c.strokeStyle = 'rgba(45,45,60,0.45)'; c.lineWidth = 1.4;
+    for (i = 0; i < nP; i++) {
+      var px = (pf + i) * ps - pu;
+      c.beginPath(); c.moveTo(px, topY + 4); c.quadraticCurveTo(px + ps / 2, topY + 16, px + ps, topY + 4); c.stroke();
+    }
+    for (i = 0; i < nP; i++) {
+      var px2 = (pf + i) * ps - pu;
+      c.strokeStyle = '#6b4f33'; c.lineWidth = 4.2; c.lineCap = 'butt';
+      c.beginPath(); c.moveTo(px2, horizon + 1); c.lineTo(px2, topY); c.stroke();
+      c.lineWidth = 3;
+      c.beginPath(); c.moveTo(px2 - 13, topY + 4); c.lineTo(px2 + 13, topY + 4); c.stroke();
+    }
+    /* far dashed lane line (behind the bus) */
+    var ds = 58, dspd = 250, du = t * dspd, df = Math.floor(du / ds) - 1, nD = Math.ceil(w / ds) + 3;
+    c.fillStyle = 'rgba(255,212,59,0.5)';
+    for (i = 0; i < nD; i++) c.fillRect((df + i) * ds - du, horizon + 22, 28, 3);
+    /* THE BUS */
+    var scl = Math.min(w / 300, h / 165);
+    drawBus(c, w * 0.5, h * 0.88, t, scl);
+    /* near dashed line (in front, fast) */
+    var ds2 = 74, du2 = t * 320, df2 = Math.floor(du2 / ds2) - 1, nD2 = Math.ceil(w / ds2) + 3;
+    c.fillStyle = '#ffd43b';
+    for (i = 0; i < nD2; i++) c.fillRect((df2 + i) * ds2 - du2, h * 0.965, 38, 4);
+  }
+
+  /* ================================ MENU LOOP ================================ */
+  var menuRunning = false, menuRaf = 0;
+  function menuFrame(ts) {
+    if (!menuRunning) return;
+    menuRaf = requestAnimationFrame(menuFrame);
+    if (document.hidden) return;
+    var t = ts / 1000;
+    if (hero) drawHero(hero.c, hero.w, hero.h, t);
+    for (var i = 0; i < games.length; i++) {
+      var g = games[i];
+      if (g._tc && g.drawThumb) g.drawThumb(g._tc.c, g._tc.w, g._tc.h, t);
+    }
+  }
+  function startMenu() {
+    if (menuRunning) return;
+    menuRunning = true; window.__BG_DEBUG.rafLoops++;
+    menuRaf = requestAnimationFrame(menuFrame);
+  }
+  function stopMenu() {
+    if (!menuRunning) return;
+    menuRunning = false; window.__BG_DEBUG.rafLoops--;
+    cancelAnimationFrame(menuRaf);
+  }
+
+  /* ================================ BOOT ================================ */
+  /* Called (capture phase) on EVERY gesture, forever: creates/resumes the context,
+     keeps the silent keep-alive element playing, and is a no-op once running. */
+  function onGesture() { audio.unlock(); }
+  function init() {
+    menuEl = $('menu'); layer = $('gameLayer'); homeBtn = $('homeBtn'); libEl = $('lib');
+    heroCv = $('heroCv'); toastEl = $('shellToast');
+    buildLib();
+    refreshBest();
+    syncMuteUI();
+    layoutMenu();
+    startMenu();
+    /* audio unlock on the first ACTIVATION-BEARING gesture anywhere, and a cheap
+       re-resume on every gesture after that. NOTE: for touch, pointerdown/touchstart
+       do NOT grant user activation on iOS — touchend/pointerup/click/keydown do.
+       pointerdown is kept only as a free head start (it creates the ctx early). */
+    document.addEventListener('touchend', onGesture, true);
+    document.addEventListener('pointerup', onGesture, true);
+    document.addEventListener('click', onGesture, true);
+    document.addEventListener('keydown', onGesture, true);
+    document.addEventListener('pointerdown', onGesture, true);
+    /* global zoom / double-tap guards */
+    document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+    document.addEventListener('dblclick', function (e) { e.preventDefault(); });
+    document.addEventListener('visibilitychange', function () {
+      if (!audio.ctx) return;
+      try {
+        if (document.hidden) { if (audio.ctx.state === 'running') audio.ctx.suspend(); }
+        else {
+          /* iOS may come back as 'suspended' OR 'interrupted' — both !== 'running' */
+          if (audio.ctx.state !== 'running') {
+            var p = audio.ctx.resume(); if (p && p.catch) p.catch(function () {});
+          }
+          audio._keepAlive(); /* iOS pauses media elements on lock/background */
+        }
+      } catch (e) {}
+    });
+    window.addEventListener('resize', layoutMenu);
+    window.addEventListener('orientationchange', function () { setTimeout(layoutMenu, 120); });
+    homeBtn.addEventListener('pointerdown', function (e) {
+      e.preventDefault(); audio.blip(); exitGame();
+    });
+    tapify($('muteBtn'), function () { audio.toggle(); audio.blip(); });
+  }
+
+  return {
+    register: register,
+    init: init,
+    launch: launch,
+    exit: exitGame,
+    save: save,
+    load: load,
+    audio: audio,
+    util: { TAU: TAU, ell: ell, cir: cir, rr: rr, FONT: SFONT },
+    _games: games
+  };
+})();
+window.BusGames = BusGames;
+
+
+/* ##########################################################################################
+   GAME #1 — Junie's Backyard: Poop Patrol
+   ########################################################################################## */
+(function () {
+  var U = BusGames.util, TAU = U.TAU, ell = U.ell, cir = U.cir, SFONT = U.FONT;
+  /* deterministic 0..1 noise (NOT per-frame random) — used for paver/dirt texture + the thumb */
+  function hsh(n) { var x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+
+  /* ---- card thumbnail: Junie facing a 💩 on the patio pavers ---- */
+  function thumbDog(c, x, y, ang, s, t) {
+    var i;
+    c.save(); c.translate(x, y);
+    c.fillStyle = 'rgba(0,0,0,0.17)'; ell(c, 1 * s, 4 * s, 21 * s, 15 * s); c.fill();
+    c.rotate(ang);
+    var bl = 18 * s, bw = 12.5 * s;
+    c.lineJoin = 'round'; c.lineCap = 'round'; c.lineWidth = 2.2 * s;
+    c.fillStyle = '#0d0d0d';
+    for (i = 0; i < 4; i++) {
+      var fxd = (i < 2) ? 0.55 : -0.6, fy = (i % 2) ? 1 : -1;
+      var ph = t * 9 + ((i === 0 || i === 3) ? 0 : Math.PI);
+      cir(c, fxd * bl + Math.sin(ph) * 4.5 * s, fy * (bw + 1.5 * s), 3.4 * s); c.fill();
+    }
+    c.save(); c.translate(-bl + 1 * s, 0); c.rotate(Math.sin(t * 9) * 0.85);
+    c.strokeStyle = '#262626'; c.lineWidth = 5 * s;
+    c.beginPath(); c.moveTo(-1 * s, 0); c.quadraticCurveTo(-8 * s, -1 * s, -14.5 * s, -4.5 * s); c.stroke();
+    c.restore();
+    c.lineWidth = 2.2 * s; c.strokeStyle = '#0d0d0d'; c.fillStyle = '#262626';
+    ell(c, 0, 0, bl, bw); c.fill(); c.stroke();
+    c.strokeStyle = '#e03131'; c.lineWidth = 3.6 * s;
+    c.beginPath(); c.arc(9 * s, 0, bw * 0.92, -1.25, 1.25); c.stroke();
+    c.lineWidth = 2.2 * s;
+    var hx = bl + 5 * s, hr = 9.5 * s;
+    c.fillStyle = '#262626'; c.strokeStyle = '#0d0d0d';
+    cir(c, hx, 0, hr); c.fill(); c.stroke();
+    c.fillStyle = '#181818';
+    ell(c, hx - 2.5 * s, -hr * 0.95, 4.6 * s, 7.6 * s, -0.55); c.fill(); c.stroke();
+    ell(c, hx - 2.5 * s, hr * 0.95, 4.6 * s, 7.6 * s, 0.55); c.fill(); c.stroke();
+    c.fillStyle = '#4d4d4d'; ell(c, hx + hr * 0.72, 0, hr * 0.6, hr * 0.46); c.fill(); c.stroke();
+    c.fillStyle = '#1a1a1a'; ell(c, hx + hr * 1.22, 0, 2.6 * s, 2.1 * s); c.fill();
+    c.fillStyle = '#fff'; cir(c, hx + hr * 0.16, -hr * 0.5, 2.5 * s); c.fill(); cir(c, hx + hr * 0.16, hr * 0.5, 2.5 * s); c.fill();
+    c.fillStyle = '#111'; cir(c, hx + hr * 0.3, -hr * 0.5, 1.4 * s); c.fill(); cir(c, hx + hr * 0.3, hr * 0.5, 1.4 * s); c.fill();
+    c.restore();
+  }
+
+  /* ---- the game DOM (built fresh inside `root` on every mount) ---- */
+  var GAME_HTML =
+    '<canvas id="cv"></canvas>' +
+    '<div id="hud">' +
+      '<div id="lives">&#129460;&#129460;&#129460;</div>' +
+      '<div id="mid"><div id="score">0</div><div id="sub">BEST 0</div></div>' +
+      '<div id="dayw"><div id="dayn">DAY 1</div><div id="daybar"><i id="dayfill"></i><span id="daysun">&#9728;&#65039;</span></div></div>' +
+      '<button id="mute" data-muteui aria-label="mute">&#128266;</button>' +
+    '</div>' +
+    '<div id="toasts"></div>' +
+    '<div id="bigalert"></div>' +
+    '<div id="title" class="ov">' +
+      '<div class="card">' +
+        '<div class="ttl">JUNIE\'S<br>BACKYARD</div>' +
+        '<div class="sub2">&#128169; POOP PATROL &#128169;</div>' +
+        '<canvas id="tdog" width="440" height="260"></canvas>' +
+        '<div class="how">Tap the &#128169; (and the plums &#128995;)<br>before <b>Junie</b> eats them!</div>' +
+        '<div class="cred">Starring <b>Junie</b> (black lab, poop enjoyer)<br>&amp; <b>Ollie</b> (white goldendoodle, poop provider)<br>' +
+        'Featuring the grunts of an unseen neighbor.<br>Survive the day &mdash; every day is faster.</div>' +
+        '<div class="daypill">&#9728;&#65039; DAY 1</div>' +
+        '<div class="tap" id="startbtn">TAP TO START</div>' +
+      '</div>' +
+    '</div>' +
+    /* end-of-day recap + next-day title card (shown over the night scene) */
+    '<div id="recap" class="ov hidden">' +
+      '<div class="card">' +
+        '<div class="dcomp">&#127769; CALLED IN FOR THE NIGHT &#127769;</div>' +
+        '<div class="dnum">DAY <span id="rday">1</span><br>COMPLETE</div>' +
+        '<div class="rstats">' +
+          '<div class="rrow"><span>&#128169; poops scooped</span><b id="rpoop">0</b></div>' +
+          '<div class="rrow"><span>&#128995; plums saved</span><b id="rplum">0</b></div>' +
+          '<div class="rrow"><span>&#11088; total score</span><b id="rscore">0</b></div>' +
+          '<div class="rrow"><span>&#129460; lives left</span><b id="rlives">3</b></div>' +
+        '</div>' +
+        '<div id="rquip"></div>' +
+        '<div class="nttl">&#9728;&#65039; SUNRISE &#9728;&#65039;</div>' +
+        '<button id="nextday">START DAY <span id="rnext">2</span> &#8594;</button>' +
+        '<div class="rsub">everything gets faster</div>' +
+      '</div>' +
+    '</div>' +
+    '<div id="over" class="ov hidden">' +
+      '<div class="card">' +
+        '<div class="ttl2">JUNIE WINS</div>' +
+        '<div class="loser">(you lose)</div>' +
+        '<div class="fs">SCORE <span id="fscore">0</span></div>' +
+        '<div class="fday">Made it to DAY <span id="fday">1</span></div>' +
+        '<div class="fb">BEST <span id="fbest">0</span> &middot; BEST DAY <span id="fbestday">1</span></div>' +
+        '<div id="newbest"></div>' +
+        '<div id="verdict"></div>' +
+        '<div class="btnrow"><button id="again">PLAY AGAIN</button><button id="menubtn">&#127968; MENU</button></div>' +
+      '</div>' +
+    '</div>';
+
+  BusGames.register({
+    id: 'junie-poop-patrol',
+    title: "Junie's Backyard: Poop Patrol",
+    blurb: 'Tap the 💩 before Junie eats it',
+    badge: '№1',
+    bestKey: 'bg_best_junie',
+    bestDayKey: 'bg_bestday_junie',
+
+    /* mini version of the v1.2 yard: pavers + the dirt strip on the right */
+    drawThumb: function (c, w, h, t) {
+      var i, x, y;
+      c.fillStyle = '#8e8273'; c.fillRect(0, 0, w, h);
+      var ph = h / 5, pw = w / 4.2, gg = 1, row = 0, col;
+      for (y = -1; y < h + ph; y += ph, row++) {
+        var off = (row % 2) ? -pw / 2 : 0;
+        col = 0;
+        for (x = off; x < w + pw; x += pw, col++) {
+          var n = hsh(row * 31.7 + col * 7.3);
+          c.fillStyle = 'hsl(' + (30 + (n - 0.5) * 10).toFixed(1) + ',14%,' + (64 + (n - 0.5) * 13).toFixed(1) + '%)';
+          c.fillRect(x + gg, y + gg, pw - 2 * gg, ph - 2 * gg);
+        }
+      }
+      /* dirt strip + fence sliver on the right */
+      var dx0 = w * 0.7;
+      c.fillStyle = '#7d5a3a'; c.beginPath(); c.moveTo(dx0 + 2, -2);
+      for (i = 0; i <= 8; i++) c.lineTo(dx0 + Math.sin(i * 2.3) * 2.6, -2 + i * (h + 4) / 8);
+      c.lineTo(w, h + 2); c.lineTo(w, -2); c.closePath(); c.fill();
+      c.fillStyle = 'rgba(58,36,16,0.45)';
+      for (i = 0; i < 10; i++) { c.beginPath(); c.arc(dx0 + 4 + hsh(i * 3.7) * (w - dx0 - 8), hsh(i * 9.1) * h, 1.1, 0, 6.3); c.fill(); }
+      c.fillStyle = '#b3814f'; c.fillRect(w - 7, 0, 7, h);
+      c.fillStyle = 'rgba(0,0,0,0.18)'; c.fillRect(w - 8.5, 0, 1.5, h);
+      /* the cast (the 💩 sits in the dirt strip, Junie incoming) */
+      var px = w * 0.79, py = h * 0.58, bob = Math.sin(t * 3.1) * h * 0.018;
+      c.font = Math.round(h * 0.3) + 'px ' + SFONT; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('💩', px, py + bob);
+      var dx = w * 0.27, dy = h * 0.62;
+      thumbDog(c, dx, dy, Math.atan2(py - dy, px - dx), w / 92, t);
+      var yy = dy - h * 0.33 - Math.abs(Math.sin(t * 5)) * h * 0.05;
+      c.font = '900 ' + Math.round(h * 0.26) + 'px ' + SFONT;
+      c.lineWidth = 4; c.strokeStyle = '#fff'; c.lineJoin = 'round';
+      c.strokeText('!', dx, yy); c.fillStyle = '#e8590c'; c.fillText('!', dx, yy);
+    },
+
+    /* ======================================================================================
+       mount(root, api): the full original game, scoped to `root`, fully destroyable.
+       ====================================================================================== */
+    mount: function (root, api) {
+      root.classList.add('jpp');
+      root.innerHTML = GAME_HTML;
+
+      var destroyed = false, rafId = 0, L = [];
+      function on(t, ev, fn, op) { t.addEventListener(ev, fn, op); L.push([t, ev, fn, op]); }
+
+      /* =================== globals =================== */
+      var TAU = Math.PI * 2;
+      function $(id) { return root.querySelector('#' + id); }
+      var FONT = '"Arial Rounded MT Bold","Helvetica Rounded","Trebuchet MS","Nunito",system-ui,-apple-system,sans-serif';
+      var cv = $('cv'), ctx = cv.getContext('2d');
+      var tcv = $('tdog'), tctx = tcv.getContext('2d');
+      var bg = document.createElement('canvas'), bgx = bg.getContext('2d');
+
+      var W = 320, H = 480, DPR = 1, S = 1, HUDH = 56;
+      /* state machine (v1.2):
+         'title' -> 'play' -> ('dusk' -> 'recap' -> 'dawn' -> 'play') ... -> 'over'
+         dusk  = end-of-day "called in for the night" cutscene (skippable)
+         recap = DAY N COMPLETE panel over the night scene
+         dawn  = sunrise wipe; dogs trot back out of the door, then play resumes  */
+      var state = 'title';
+      var gt = 0, playT = 0, last = 0;
+      var score = 0, best = 0, lives = 3, dayN = 1, newBest = false;
+      var pendingOver = 0;
+      var shakeT = 0, shakeM = 0;
+      var BEST_KEY = 'bg_best_junie';
+      var BESTDAY_KEY = 'bg_bestday_junie';
+      var bestDay = 1;
+
+      /* --- day / cutscene state --- */
+      var dayT = 0, lastPct = -1, lastSunGlyph = '';
+      var dayPoops = 0, dayPlums = 0;
+      var duskT = 0, dawnT = 0, holdT = 0, nightK = 0, doorGlow = 0, doorPulse = 0;
+      var houseBubble = null, calledOnce = false, cricketNext = 0, exitBusy = false;
+
+      best = parseInt(api.load(BEST_KEY) || '0', 10) || 0;
+      bestDay = Math.max(1, parseInt(api.load(BESTDAY_KEY) || '1', 10) || 1);
+
+      /* =================== text =================== */
+      var GRUNTS = ['HNNGH!', 'UNGH... YEAH!', 'OHHH YEAH!!', 'ONE MORE!!', 'HHRRNGH!!', 'WOOO! FEEL IT!',
+        'ALMOST... THERE!!', 'YEAHHH BUDDY!', 'LIGHT WEIGHT!', 'HUUAAGH!', 'OH-HO-HO YEAH!!', 'GRRRNGH... WOO!'];
+      var EAT_LINES = ['Junie ate it. Why, Junie.', 'She is SO fast.', 'That is a vet bill.', 'JUNIE. WE TALKED ABOUT THIS.',
+        'Right in front of my salad?', 'She has zero regrets.', 'Gross, Junie. Gross.', 'The vet knows her by name now.'];
+      var PLUM_EAT = ['A whole plum. Pit and all.', 'Those pits are NOT food, Junie.', 'Plum down the hatch. Oh no.'];
+      var SCOOP_LINES = ['Scooped!', 'Nice save!', 'Crisis averted.', 'Bagged it!', 'Too slow, Junie!', 'Denied!', 'Clean yard, happy dog.'];
+      var PLUM_SCOOP = ['Plum yoinked!', 'Pit crisis averted!', 'Snack confiscated.'];
+      var JUDGE_LINES = ['Junie is judging the neighbor.', 'Junie heard... something.', 'Junie is deeply concerned.',
+        'Junie would like him to stop.'];
+      /* shouted from the back door at the end of every day */
+      var CALL_LINES = ['Junie! Ollie! Bedtime!', 'Inside, you two!', 'Junie! Drop it! Inside!', 'Who wants dinner?!'];
+      /* day-recap flavor (escalates) */
+      var DAY_QUIPS = [
+        "She's just warming up.",
+        'Junie has learned the layout.',
+        'Ollie had a big lunch. You can tell.',
+        'Junie has tasted blood. Well. Not blood.',
+        'The neighbor bought a louder bench press.',
+        'The plum tree is just showing off now.',
+        'You can hear Junie thinking. It is all poop.',
+        'There is no bedtime anymore. Only the yard.'];
+      function dayQuip(n) { return DAY_QUIPS[Math.min(DAY_QUIPS.length - 1, n - 1)]; }
+      function pick(a) { return a[(Math.random() * a.length) | 0]; }
+
+      /* =================== layout =================== */
+      /* v1.2/v1.3 YARD (the real one):
+           - (v1.3) a wooden PICNIC TABLE sits on the pavers just left of the dirt strip,
+             below the plum canopy. It is a solid obstacle (capsule) for both dogs and for
+             hazard landings, and it is Ollie's "guarding the house" perch.
+           - the ground is PAVERS (running-bond patio), prerendered once into `bg`
+           - a bare DIRT strip (~20% of the width, organic edge) runs the FULL height
+             just inside the wooden fence on the right; the plum tree is planted in it
+           - the plum tree is TOP-RIGHT; plums fall around it (dirt + nearby pavers)
+           - two Adirondack chairs bottom-left = soft obstacles (nothing spawns on them)
+           - the back of the HOUSE intrudes ~8% along the bottom (door + porch light);
+             it is non-walkable and is where the dogs get called in at night        */
+      var yard = { x: 0, y: 0, w: 0, h: 0 }, fenceW = 40;
+      var dirt = { x: 0, w: 0, edge: [] };
+      var house = { top: 0, h: 0, doorX: 0, doorW: 30, lightX: 0, lightY: 0, winX: 0, winY: 0, winW: 0, winH: 0 };
+      var door = { x: 0, y: 0 };
+      var tree = { x: 0, y: 0, r: 60, tx: 0, ty: 0, blobs: [], plums: [] };
+      var chairs = [], obstacles = [], table = null;
+      var decor = { hose: { x: 0, y: 0 }, ball: { x: 0, y: 0 }, pots: [] };
+      var stars = [];
+
+      function dirtEdgeX(y) {
+        var e = dirt.edge; if (!e.length) return dirt.x;
+        var k = (y - e[0].y) / 10, i0 = clamp(Math.floor(k), 0, e.length - 2), f = clamp(k - i0, 0, 1);
+        return e[i0].x + (e[i0 + 1].x - e[i0].x) * f;
+      }
+      function layout() {
+        var i, a;
+        fenceW = Math.round(38 * S);
+        house.h = Math.round(clamp(H * 0.082, 46, 112));
+        house.top = H - house.h;
+        yard.x = 6; yard.y = HUDH + 6;
+        yard.w = W - fenceW - 12;
+        yard.h = Math.max(80, house.top - yard.y - 4);
+        /* dirt strip (full height, just inside the fence) */
+        dirt.w = Math.round(clamp(W * 0.2, 54 * S, yard.w * 0.34));
+        dirt.x = yard.x + yard.w - dirt.w;
+        dirt.edge = [];
+        for (i = -40; i <= H + 50; i += 10)
+          dirt.edge.push({ y: i, x: dirt.x + (hsh(i * 0.731 + 3.1) - 0.5) * 13 * S + Math.sin(i * 0.021) * 5 * S });
+        /* plum tree: TOP-RIGHT, trunk in the dirt; canopy stays under the HUD */
+        tree.r = Math.max(40, Math.min(86 * S, yard.w * 0.33, yard.h * 0.3));
+        tree.tx = dirt.x + dirt.w * 0.55;
+        tree.x = tree.tx - 8 * S;
+        tree.y = yard.y + tree.r * 1.04;
+        tree.ty = tree.y + tree.r * 0.98;
+        tree.blobs = [];
+        var NBL = 7;
+        for (i = 0; i < NBL; i++) {
+          a = i / NBL * TAU;
+          tree.blobs.push({ dx: Math.cos(a) * tree.r * 0.56, dy: Math.sin(a) * tree.r * 0.44, r: tree.r * (0.5 + (i % 3) * 0.07) });
+        }
+        tree.blobs.push({ dx: 0, dy: 0, r: tree.r * 0.64 });
+        tree.plums = [];
+        for (i = 0; i < 7; i++) {
+          a = hsh(i * 3.7 + 1.2) * TAU; var d = hsh(i * 9.1 + 0.4) * tree.r * 0.72;
+          tree.plums.push({ dx: Math.cos(a) * d, dy: Math.sin(a) * d * 0.8 });
+        }
+        /* house: door + porch light + one window */
+        house.doorW = Math.round(46 * S);
+        house.doorX = Math.round(yard.x + yard.w * 0.5);
+        house.lightX = house.doorX + house.doorW * 0.5 + 17 * S;
+        house.lightY = house.top + Math.min(22 * S, house.h * 0.36);
+        house.winW = 46 * S; house.winH = Math.max(10 * S, house.h * 0.4);
+        house.winX = Math.min(house.doorX + house.doorW * 0.5 + 46 * S, W - house.winW - 8 * S);
+        house.winY = house.top + house.h * 0.32;
+        door.x = house.doorX; door.y = house.top - 13 * S;
+        /* two Adirondack chairs, bottom-left, angled toward each other (soft obstacles) */
+        chairs = [
+          { x: yard.x + 78 * S, y: house.top - 118 * S, a: -1.05, r: 32 * S, mug: true },
+          { x: yard.x + 158 * S, y: house.top - 86 * S, a: -2.05, r: 32 * S, mug: false }
+        ];
+        /* v1.3: picnic table next to the plum tree — on the pavers just left of the dirt
+           strip, below the canopy, clear of the HUD and the trunk. Solid obstacle. */
+        table = {
+          x: clamp(dirt.x - 60 * S, yard.x + 60 * S, yard.x + yard.w - 60 * S),
+          y: clamp(tree.ty + 56 * S, yard.y + 80 * S, house.top - 96 * S),
+          hl: 45 * S,           /* visual half-length (long axis, horizontal) */
+          hh: 36 * S,           /* visual half-depth (tabletop + both benches) */
+          ax: 22 * S,           /* steering-capsule half-axis */
+          or: 40 * S            /* steering-capsule radius */
+        };
+        buildObstacles();
+        /* props back on the pavers (hose top-left where the tree used to be; ball mid-yard) */
+        decor.hose = { x: yard.x + 48 * S, y: yard.y + 52 * S };
+        decor.ball = { x: yard.x + yard.w * 0.44, y: yard.y + yard.h * 0.45 };
+        decor.pots = [
+          { x: yard.x + 20 * S, y: house.top - 24 * S, k: 0 },
+          { x: Math.max(yard.x + 40 * S, dirt.x - 28 * S), y: yard.y + yard.h * 0.6, k: 1 }
+        ];
+        /* stars for the night scene (deterministic) */
+        stars = [];
+        for (i = 0; i < 30; i++)
+          stars.push({ x: hsh(i * 7.13 + 1.7) * W, y: hsh(i * 3.77 + 9.2) * H * 0.55, r: (0.7 + hsh(i * 5.51) * 1.5) * S, p: hsh(i * 2.93) * TAU });
+        /* a resize/rotation mid-hop would leave Ollie aimed at a stale table position */
+        if (ollie.guard) { ollie.guard = null; ollie.air = 0; ollie.sqx = 1; ollie.sqy = 1; ollieBubble = null; }
+        clampDog(junie); clampDog(ollie);
+        paintBG();
+      }
+      function resize() {
+        var r = root.getBoundingClientRect();
+        W = Math.max(200, Math.round(r.width || window.innerWidth));
+        H = Math.max(200, Math.round(r.height || window.innerHeight));
+        DPR = Math.min(window.devicePixelRatio || 1, 3);
+        cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+        cv.style.width = W + 'px'; cv.style.height = H + 'px';
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        S = Math.max(0.72, Math.min(1.6, Math.min(W, H) / 420));
+        HUDH = $('hud').offsetHeight || 56;
+        root.style.setProperty('--hudh', HUDH + 'px');
+        layout();
+      }
+
+      /* =================== entities =================== */
+      function mkDog(x, y) {
+        return { x: x, y: y, a: 0, ta: 0, wp: null, pause: 0, legT: 0, tailT: 0, moving: false, sniff: false, chompP: 0,
+          hidden: false, exit: 0,            /* hidden/exit: the night "go inside" animation */
+          air: 0, sqx: 1, sqy: 1,            /* v1.3 hop arc: height + squash-stretch */
+          _goal: false, _gx: 0, _gy: 0,      /* current steering goal (set by moveToward) */
+          _lx: x, _ly: y, _sT: 0, _sAcc: 0, stuckTime: 0, maxStuck: 0 };   /* watchdog */
+      }
+      var junie = mkDog(220, 300); junie.target = null; junie.distract = 0; junie.zoom = 0; junie.chomp = 0; junie.notice = 0;
+      var ollie = mkDog(120, 380); ollie.squat = 0; ollie.guard = null;
+      var hazards = [];
+      var floaters = [];
+      var bubbles = [];
+      var ollieNext = 4, plumNext = 7, gruntNext = 8;
+      var dustAcc = 0;
+
+      var P_MAX = 240;
+      var parts = [], pn = 0;
+      for (var pi = 0; pi < P_MAX; pi++) parts.push({ on: false, x: 0, y: 0, vx: 0, vy: 0, t: 0, life: 1, r: 3, c: '#fff', g: 0, type: 0 });
+      function spawnP(x, y, vx, vy, life, r, c, g, type) {
+        var p = parts[pn]; pn = (pn + 1) % P_MAX;
+        p.on = true; p.x = x; p.y = y; p.vx = vx; p.vy = vy; p.t = 0; p.life = life; p.r = r; p.c = c; p.g = g || 0; p.type = type || 0;
+      }
+
+      /* =================== helpers =================== */
+      function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+      function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+      /* ============== obstacles + pathing (v1.3) ==============
+         Obstacles are circles {x,y,r} or CAPSULES {x,y,x2,y2,r,cap:true} (a thick line
+         segment). Everything below works off "the nearest point on the obstacle core".
+
+         WHY (the v1.2 "Ollie trapped between the chairs" bug): the two chairs' inflated
+         keep-out circles overlapped, leaving a CONCAVE pocket between them. A dog steered
+         into it (e.g. Ollie's day-2 exit waypoint) hit two opposing radial push-outs +
+         a fixed-sign tangential term and reached a dead equilibrium — frozen.
+
+         FIX, four layers (none of them a one-off hack):
+          1. buildObstacles() MERGES any two circles whose clearance gap is smaller than a
+             dog's diameter + margin into one convex capsule -> there is no pocket at all.
+          2. Every waypoint (wander, squat spot, day-start door-exit target) is rejected if
+             it lies inside an obstacle inflated by dogRadius+margin, OR if the straight
+             segment from the dog to it crosses one (re-roll a few times, then fall back
+             to the yard center).
+          3. avoid() pushes out along the radial AND slides tangentially TOWARD the dog's
+             current goal (capped per frame) so it rounds the rim instead of ping-ponging.
+          4. A stuck watchdog: a dog with a goal that moves < ~8px over 1s gets nudged out
+             along the escape normal and given a fresh valid waypoint. Runs in play, dawn
+             AND dusk, so a cutscene can never soft-lock on geometry.                    */
+      function buildObstacles() {
+        var raw = [
+          { x: chairs[0].x, y: chairs[0].y, r: chairs[0].r },
+          { x: chairs[1].x, y: chairs[1].y, r: chairs[1].r },
+          { x: tree.tx, y: tree.ty - 4 * S, r: 20 * S }
+        ];
+        var need = 32 * S + 10 * S;   /* dog diameter + margin */
+        var out = [], used = [], i, j;
+        for (i = 0; i < raw.length; i++) {
+          if (used[i]) continue;
+          for (j = i + 1; j < raw.length; j++) {
+            if (used[j]) continue;
+            var gap = Math.hypot(raw[i].x - raw[j].x, raw[i].y - raw[j].y) - raw[i].r - raw[j].r;
+            if (gap < need) {   /* too tight for a dog -> ONE convex capsule, no pocket */
+              out.push({ x: raw[i].x, y: raw[i].y, x2: raw[j].x, y2: raw[j].y, r: Math.max(raw[i].r, raw[j].r), cap: true });
+              used[i] = used[j] = true; break;
+            }
+          }
+          if (!used[i]) out.push(raw[i]);
+        }
+        if (table) out.push({ x: table.x - table.ax, y: table.y, x2: table.x + table.ax, y2: table.y, r: table.or, cap: true });
+        obstacles = out;
+      }
+      /* nearest point on an obstacle's core (centre, or segment for capsules) */
+      function obNearest(ob, px, py) {
+        if (!ob.cap) return { x: ob.x, y: ob.y };
+        var vx = ob.x2 - ob.x, vy = ob.y2 - ob.y, L2 = vx * vx + vy * vy;
+        var t = L2 < 0.0001 ? 0 : clamp(((px - ob.x) * vx + (py - ob.y) * vy) / L2, 0, 1);
+        return { x: ob.x + vx * t, y: ob.y + vy * t };
+      }
+      /* is (x,y) inside any obstacle inflated by pad? */
+      function ptBlocked(x, y, pad) {
+        for (var i = 0; i < obstacles.length; i++) {
+          var q = obNearest(obstacles[i], x, y);
+          if (Math.hypot(x - q.x, y - q.y) < obstacles[i].r + pad) return true;
+        }
+        return false;
+      }
+      /* does the straight segment a->b pass through an inflated obstacle? (dense samples) */
+      function segBlocked(ax, ay, bx, by, pad) {
+        var L = Math.hypot(bx - ax, by - ay), n = Math.max(2, Math.ceil(L / (9 * S))), i;
+        for (i = 1; i <= n; i++) {
+          var t = i / n;
+          if (ptBlocked(ax + (bx - ax) * t, ay + (by - ay) * t, pad)) return true;
+        }
+        return false;
+      }
+      /* obstacle inflation used for ALL path picking: obstacle r + dog radius + margin */
+      function wpPad() { return 26 * S; }
+      /* project a point out of every inflated obstacle (nearest exit) */
+      function freePoint(x, y, pad) {
+        for (var k = 0; k < 3; k++) {
+          var moved = false;
+          for (var i = 0; i < obstacles.length; i++) {
+            var ob = obstacles[i], q = obNearest(ob, x, y);
+            var dx = x - q.x, dy = y - q.y, d = Math.hypot(dx, dy), R = ob.r + pad;
+            if (d < R) { if (d < 0.001) { dx = 0; dy = -1; d = 1; } x = q.x + dx / d * (R + 1); y = q.y + dy / d * (R + 1); moved = true; }
+          }
+          if (!moved) break;
+        }
+        return { x: x, y: y };
+      }
+      /* a candidate waypoint is only valid if the point AND the segment to it are clear.
+         If the dog itself is somehow inside an inflated obstacle (debug placement,
+         a resize clamp...), test the segment from its nearest FREE point instead, so it
+         always picks an exit on its own side and never aims back through the obstacle. */
+      function wpClear(from, x, y) {
+        var pad = wpPad();
+        if (ptBlocked(x, y, pad)) return false;
+        if (from) {
+          var f = ptBlocked(from.x, from.y, pad) ? freePoint(from.x, from.y, pad) : from;
+          if (segBlocked(f.x, f.y, x, y, pad)) return false;
+        }
+        return true;
+      }
+      function yardCenter() { return { x: yard.x + yard.w * 0.45, y: yard.y + yard.h * 0.5 }; }
+      function randPoint(from) {
+        for (var i = 0; i < 30; i++) {
+          var m = 26 * S;
+          var x = yard.x + m + Math.random() * Math.max(10, yard.w - 2 * m);
+          var y = yard.y + m + Math.random() * Math.max(10, yard.h - 2 * m);
+          if (Math.hypot(x - tree.x, y - tree.y) <= tree.r * 0.95) continue;   /* not under the canopy */
+          if (!wpClear(from, x, y)) continue;
+          return { x: x, y: y };
+        }
+        return yardCenter();   /* known-clear fallback */
+      }
+      /* prefer the scripted point if it is valid + reachable from d, else re-roll.
+         (Used for the day-start "the dogs trot back out of the door" targets — the
+         exact spot Ollie used to get wedged on.) */
+      function pickWaypoint(d, x, y) { return wpClear(d, x, y) ? { x: x, y: y } : randPoint(d); }
+      function clampDog(d) {
+        d.x = clamp(d.x, yard.x + 18, yard.x + yard.w - 18);
+        d.y = clamp(d.y, yard.y + 18, yard.y + yard.h - 18);
+        d.wp = null;
+      }
+      /* soft obstacle separation: push OUT along the radial AND slide tangentially toward
+         the dog's CURRENT GOAL so it rounds the rim instead of ping-ponging. Per-frame
+         correction is capped. (No hard snap -> no jitter, no teleporting.) */
+      function avoid(o, dt) {
+        var cap = 150 * S * dt;
+        for (var i = 0; i < obstacles.length; i++) {
+          var ob = obstacles[i], q = obNearest(ob, o.x, o.y);
+          var dx = o.x - q.x, dy = o.y - q.y, R = ob.r + 20 * S;
+          var d = Math.hypot(dx, dy);
+          if (d >= R) continue;
+          if (d < 0.001) { dx = 0; dy = -1; d = 1; }
+          var f = Math.min((R - d) * Math.min(1, 11 * dt), cap);
+          var tx = -dy / d, ty = dx / d, sgn = 1;
+          if (o._goal) sgn = (tx * (o._gx - o.x) + ty * (o._gy - o.y)) >= 0 ? 1 : -1;
+          o.x += dx / d * f + tx * sgn * f * 0.7;
+          o.y += dy / d * f + ty * sgn * f * 0.7;
+        }
+        o.x = clamp(o.x, yard.x + 14, yard.x + yard.w - 14);
+        o.y = clamp(o.y, yard.y + 14, yard.y + yard.h - 14);
+      }
+      /* clamp a hazard landing spot into the playfield and out of any obstacle
+         (so nothing ever spawns on a chair, the trunk or the picnic table) */
+      function safeHazardPos(x, y) {
+        x = clamp(x, yard.x + 16, yard.x + yard.w - 16);
+        y = clamp(y, yard.y + 16, yard.y + yard.h - 16);
+        for (var k = 0; k < 4; k++) {
+          var moved = false;
+          for (var i = 0; i < obstacles.length; i++) {
+            var ob = obstacles[i], q = obNearest(ob, x, y);
+            var dx = x - q.x, dy = y - q.y, d = Math.hypot(dx, dy), rr2 = ob.r + 14 * S;
+            if (d < rr2) { if (d < 0.001) { dx = 0; dy = -1; d = 1; } x = q.x + dx / d * rr2; y = q.y + dy / d * rr2; moved = true; }
+          }
+          x = clamp(x, yard.x + 16, yard.x + yard.w - 16);
+          y = clamp(y, yard.y + 16, yard.y + yard.h - 16);
+          if (!moved) break;
+        }
+        return { x: x, y: y };
+      }
+      function moveToward(o, tx, ty, spd, dt) {
+        o._goal = true; o._gx = tx; o._gy = ty;   /* the watchdog + avoid() read this */
+        var dx = tx - o.x, dy = ty - o.y, d = Math.hypot(dx, dy);
+        if (d < 0.001) return;
+        var m = Math.min(d, spd * dt);
+        o.x += dx / d * m; o.y += dy / d * m;
+        o.ta = Math.atan2(dy, dx); turn(o, dt, 9);
+      }
+      /* ---------- stuck watchdog (the safety net) ---------- */
+      function nearestObNormal(x, y) {
+        var bn = { x: 0, y: -1 }, bd = 1e9, i;
+        for (i = 0; i < obstacles.length; i++) {
+          var q = obNearest(obstacles[i], x, y), dx = x - q.x, dy = y - q.y, d = Math.hypot(dx, dy);
+          if (d < bd) { bd = d; if (d > 0.001) bn = { x: dx / d, y: dy / d }; }
+        }
+        return bn;
+      }
+      function unstick(d) {
+        var n = nearestObNormal(d.x, d.y);
+        d.x = clamp(d.x + n.x * 14 * S, yard.x + 14, yard.x + yard.w - 14);
+        d.y = clamp(d.y + n.y * 14 * S, yard.y + 14, yard.y + yard.h - 14);
+        d.pause = 0;
+        if (d === ollie && ollie.guard && ollie.guard.ph === 'approach') { ollie.guard = null; guardNext = 4; }
+        d.wp = randPoint(d);
+      }
+      function resetStuck(d) { d._lx = d.x; d._ly = d.y; d._sT = 0; d._sAcc = 0; d.stuckTime = 0; d.maxStuck = 0; }
+      /* every frame: if a dog HAS a goal but moved < ~8px over the last 1s it is stuck ->
+         clear its goal, nudge it out along the escape normal, pick a fresh valid waypoint */
+      function tickStuck(d, dt) {
+        var mv = Math.hypot(d.x - d._lx, d.y - d._ly);
+        d._lx = d.x; d._ly = d.y;
+        if (!d._goal || d.hidden || d.exit > 0) { d._sT = 0; d._sAcc = 0; d.stuckTime = 0; return; }
+        d._sT += dt; d._sAcc += mv;
+        if (d._sT >= 1.0) {
+          if (d._sAcc < 8) {
+            d.stuckTime += d._sT;
+            if (d.stuckTime > d.maxStuck) d.maxStuck = d.stuckTime;
+            unstick(d);
+          } else d.stuckTime = 0;
+          d._sT = 0; d._sAcc = 0;
+        }
+      }
+      function turn(o, dt, rate) {
+        var da = o.ta - o.a;
+        while (da > Math.PI) da -= TAU; while (da < -Math.PI) da += TAU;
+        o.a += da * Math.min(1, rate * dt);
+      }
+      function ell(c, x, y, rx, ry, rot) { c.beginPath(); c.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), rot || 0, 0, TAU); }
+      function cir(c, x, y, r) { c.beginPath(); c.arc(x, y, Math.max(0.1, r), 0, TAU); }
+      function rr(c, x, y, w, h, r) {
+        r = Math.min(r, w / 2, h / 2);
+        c.beginPath(); c.moveTo(x + r, y);
+        c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+        c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+      }
+
+      /* =================== audio (the ONE shared context via api.audio) =================== */
+      var AC = null, master = null, NB = null;
+      function initAudio() {
+        api.audio.unlock();
+        if (master) return;
+        AC = api.audio.ctx;
+        if (!AC || !api.audio.master) return;
+        master = AC.createGain(); master.gain.value = 0.9; master.connect(api.audio.master);
+        NB = api.audio.noise();
+      }
+      function tone(type, f0, f1, t, dur, vol) {
+        var o = AC.createOscillator(), g = AC.createGain();
+        o.type = type; o.frequency.setValueAtTime(Math.max(1, f0), t);
+        o.frequency.exponentialRampToValueAtTime(Math.max(1, f1), t + dur);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
+      }
+      function noise(t, dur, vol, type, f0, f1, q) {
+        if (!NB) return;
+        var n = AC.createBufferSource(); n.buffer = NB; n.loop = true;
+        var fl = AC.createBiquadFilter(); fl.type = type;
+        fl.frequency.setValueAtTime(Math.max(20, f0), t);
+        fl.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+        fl.Q.value = q || 1;
+        var g = AC.createGain(); g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        n.connect(fl); fl.connect(g); g.connect(master);
+        n.start(t, Math.random() * 0.4); n.stop(t + dur + 0.1);
+      }
+      function gruntAt(t, m) {
+        var dur = (0.22 + Math.random() * 0.22) * m;
+        var f0 = 95 + Math.random() * 75;
+        var o = AC.createOscillator(); o.type = 'sawtooth';
+        o.frequency.setValueAtTime(f0 * 1.15, t);
+        o.frequency.exponentialRampToValueAtTime(f0 * 0.42, t + dur);
+        var fl = AC.createBiquadFilter(); fl.type = 'lowpass'; fl.Q.value = 6;
+        fl.frequency.setValueAtTime(1000, t); fl.frequency.exponentialRampToValueAtTime(240, t + dur);
+        var g = AC.createGain(); g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.5, t + 0.035);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.05);
+        o.connect(fl); fl.connect(g); g.connect(master);
+        o.start(t); o.stop(t + dur + 0.1);
+        noise(t, dur * 1.25, 0.16, 'bandpass', 900, 300, 1.3);
+      }
+      function sGrunt(big) { if (!master) return; var t = AC.currentTime + 0.01; gruntAt(t, big ? 1.15 : 0.95); if (big) gruntAt(t + 0.34, 0.8); }
+      function sClank() {
+        if (!master) return; var t = AC.currentTime + 0.01;
+        var fs = [1187, 1763, 2410], i;
+        for (i = 0; i < 3; i++) {
+          var o = AC.createOscillator(); o.type = 'square'; o.frequency.value = fs[i] * (0.96 + Math.random() * 0.08);
+          var g = AC.createGain(); g.gain.setValueAtTime(0.1 / (i + 1), t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+          o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.35);
+        }
+        noise(t, 0.12, 0.18, 'highpass', 3000, 3000, 1);
+      }
+      function sScoop() {
+        if (!master) return; var t = AC.currentTime + 0.01;
+        tone('sine', 500, 1100, t, 0.1, 0.22); tone('sine', 760, 1700, t + 0.05, 0.11, 0.16);
+        noise(t, 0.07, 0.12, 'highpass', 4000, 5000, 1);
+      }
+      function sChomp() {
+        if (!master) return; var t = AC.currentTime + 0.01;
+        tone('square', 170, 55, t, 0.16, 0.3);
+        noise(t, 0.13, 0.3, 'lowpass', 1500, 300, 1);
+        tone('sawtooth', 300, 90, t + 0.1, 0.12, 0.16);
+      }
+      function sPlop() { if (!master) return; var t = AC.currentTime + 0.01; tone('sine', 330, 80, t, 0.1, 0.18); }
+      function sPoop() { if (!master) return; var t = AC.currentTime + 0.01; tone('triangle', 220, 90, t, 0.12, 0.12); noise(t, 0.1, 0.08, 'lowpass', 900, 300, 1); }
+      function sAlert() { if (!master) return; var t = AC.currentTime + 0.01; tone('square', 620, 940, t, 0.08, 0.12); tone('square', 620, 940, t + 0.1, 0.08, 0.12); }
+      function sZoom() { if (!master) return; var t = AC.currentTime + 0.01; noise(t, 0.4, 0.18, 'bandpass', 300, 3000, 1.5); }
+      /* v1.3 — Ollie's proud little "boof!" when he claims the picnic table.
+         A short pitch-dropping saw burst through TWO parallel band-pass formants
+         (~560Hz + ~1450Hz) so it reads as a small dog bark; routed through the same
+         shared game `master` as everything else. Distinct from Junie's chomp/alert
+         and from the neighbor's grunts. */
+      function sBoof() {
+        if (!master) return; var t = AC.currentTime + 0.01, dur = 0.16;
+        var o = AC.createOscillator(); o.type = 'sawtooth';
+        o.frequency.setValueAtTime(290, t); o.frequency.exponentialRampToValueAtTime(105, t + dur);
+        var f1 = AC.createBiquadFilter(); f1.type = 'bandpass'; f1.frequency.value = 560; f1.Q.value = 4;
+        var f2 = AC.createBiquadFilter(); f2.type = 'bandpass'; f2.frequency.value = 1450; f2.Q.value = 6;
+        var g1 = AC.createGain(), g2 = AC.createGain();
+        g1.gain.setValueAtTime(0.0001, t); g1.gain.linearRampToValueAtTime(0.6, t + 0.018);
+        g1.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.05);
+        g2.gain.setValueAtTime(0.0001, t); g2.gain.linearRampToValueAtTime(0.24, t + 0.012);
+        g2.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(f1); f1.connect(g1); g1.connect(master);
+        o.connect(f2); f2.connect(g2); g2.connect(master);
+        o.start(t); o.stop(t + dur + 0.1);
+        noise(t, 0.06, 0.12, 'lowpass', 900, 300, 1);
+      }
+      function sLose() {
+        if (!master) return; var t = AC.currentTime + 0.01;
+        tone('triangle', 392, 392, t, 0.2, 0.2); tone('triangle', 330, 330, t + 0.22, 0.2, 0.2);
+        tone('triangle', 262, 247, t + 0.44, 0.55, 0.22);
+      }
+      /* ---- v1.2 day-cycle sounds (all routed through the same shared master) ---- */
+      function whT(t0, f0, f1, dur, vol) {
+        /* one whistle note: sine sweep + a little 9Hz vibrato */
+        var o = AC.createOscillator(), v = AC.createOscillator(), vg = AC.createGain(), g = AC.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(Math.max(1, f0), t0);
+        o.frequency.exponentialRampToValueAtTime(Math.max(1, f1), t0 + dur);
+        v.type = 'sine'; v.frequency.value = 9; vg.gain.value = 24; v.connect(vg); vg.connect(o.frequency);
+        g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(vol, t0 + 0.03);
+        g.gain.setValueAtTime(vol, t0 + dur - 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        o.connect(g); g.connect(master);
+        o.start(t0); o.stop(t0 + dur + 0.05); v.start(t0); v.stop(t0 + dur + 0.05);
+      }
+      /* friendly two-tone "come inside!" whistle */
+      function sWhistle() {
+        if (!master) return; var t = AC.currentTime + 0.02;
+        whT(t, 1180, 1740, 0.26, 0.2);
+        whT(t + 0.3, 1760, 1180, 0.34, 0.2);
+        noise(t, 0.62, 0.03, 'bandpass', 2400, 2400, 4);
+      }
+      /* a single soft cricket chirp (night ambience, very quiet) */
+      function sChirp() {
+        if (!master) return; var t = AC.currentTime + 0.01;
+        tone('sine', 4200, 4500, t, 0.045, 0.04);
+        tone('sine', 4250, 4550, t + 0.09, 0.045, 0.034);
+      }
+      /* a dog pops in through the door */
+      function sDoorIn() {
+        if (!master) return; var t = AC.currentTime + 0.01;
+        tone('sine', 700, 1500, t, 0.12, 0.14); tone('sine', 1050, 2100, t + 0.06, 0.12, 0.09);
+        noise(t, 0.16, 0.09, 'lowpass', 700, 220, 1);
+      }
+      /* little rising arpeggio for the sunrise wipe */
+      function sSunrise() {
+        if (!master) return; var t = AC.currentTime + 0.02;
+        var fs = [392, 494, 587, 784], i;
+        for (i = 0; i < 4; i++) tone('triangle', fs[i], fs[i] * 1.005, t + i * 0.09, 0.34, 0.15);
+        noise(t, 0.5, 0.04, 'highpass', 5000, 7000, 1);
+      }
+
+      /* =================== HUD / DOM fx =================== */
+      function updateHUD() {
+        var b = '', i;
+        for (i = 0; i < 3; i++) b += (i < lives) ? '🦴' : '<span class="dead">🦴<\/span>';
+        $('lives').innerHTML = b;
+        $('score').textContent = score;
+        $('sub').textContent = 'BEST ' + best;
+        $('dayn').textContent = 'DAY ' + dayN;
+      }
+      function toast(txt, color) {
+        var t = document.createElement('div'); t.className = 'toast'; t.textContent = txt;
+        if (color) t.style.color = color;
+        var c = $('toasts'); if (!c) return;
+        c.appendChild(t);
+        while (c.children.length > 3) c.removeChild(c.firstChild);
+        setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 1650);
+      }
+      function bigAlert(txt) {
+        var el = $('bigalert'); el.textContent = txt;
+        el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+      }
+      function addFloater(x, y, text, color, size) {
+        floaters.push({ x: x, y: y, t: 0, life: 0.95, text: text, color: color || '#fff', size: size || 18 });
+        if (floaters.length > 14) floaters.shift();
+      }
+      function shake(m, t) { shakeM = Math.max(shakeM, m); shakeT = Math.max(shakeT, t); }
+
+      /* =================== days / difficulty (v1.2) ===================
+         The continuous ramp is gone. Difficulty is a step function of the DAY:
+           dayLen(n)   how long day N lasts (s)         35, 33, 31 ... floor 22
+           ollieInt(n) mean seconds between Ollie poops 5.2 * 0.82^(n-1)  floor 1.5
+           plumInt(n)  mean seconds between plum drops  8.5 * 0.82^(n-1)  floor 2.0
+           chase(n)    Junie chase speed (px/s, * S)    165 + 28*(n-1)    cap 322
+           lockOn(n)   Junie "!" lock-on delay (s)      0.34 - 0.05*(n-1) floor 0.06
+           maxHaz(n)   simultaneous hazards on screen   4 + ceil(0.7*(n-1)) cap 9
+         Day 1 is ~20% harder than the old v1.1 opening (138px/s chase, ~7.8s poops,
+         0.42s lock-on). A decent player should fall over around day 4-6.            */
+      var DAY1_LEN = 35;
+      function dayLen(n) { return Math.max(22, DAY1_LEN - (n - 1) * 2); }
+      function dayDiff(n) {
+        var k = n - 1, g = Math.pow(0.82, k);
+        return {
+          ollieInt: Math.max(1.5, 5.2 * g),
+          plumInt: Math.max(2.0, 8.5 * g),
+          chase: Math.min(322, 165 + 28 * k),
+          lockOn: Math.max(0.06, 0.34 - 0.05 * k),
+          maxHaz: Math.min(9, 4 + Math.ceil(k * 0.7)),
+          wander: 62 + Math.min(50, k * 9)
+        };
+      }
+      var D = dayDiff(1), DLEN = dayLen(1);
+      /* live tuning + live pathing telemetry, refreshed EVERY FRAME: window.__BG_DEBUG.jpp
+         (v1.3 adds dog positions, stuckTime/maxStuck, ollieState and the obstacle layout
+         so verify-pathing.js can prove nobody ever gets wedged) */
+      function ollieState() {
+        if (ollie.hidden) return 'hidden';
+        if (ollie.guard) return 'guard:' + ollie.guard.ph;
+        if (ollie.squat > 0) return 'squat';
+        return 'wander';
+      }
+      function pubDebug() {
+        window.__BG_DEBUG.jpp = {
+          day: dayN, dayLen: DLEN, spawnInterval: D.ollieInt, plumInterval: D.plumInt,
+          chaseSpeed: D.chase, lockOn: D.lockOn, maxHaz: D.maxHaz, state: state, lives: lives, score: score,
+          ollieState: ollieState(),
+          junie: { x: junie.x, y: junie.y, stuckTime: junie.stuckTime, maxStuck: junie.maxStuck },
+          ollie: { x: ollie.x, y: ollie.y, stuckTime: ollie.stuckTime, maxStuck: ollie.maxStuck },
+          chairs: chairs.length ? [{ x: chairs[0].x, y: chairs[0].y, r: chairs[0].r }, { x: chairs[1].x, y: chairs[1].y, r: chairs[1].r }] : [],
+          table: table ? { x: table.x, y: table.y } : null
+        };
+      }
+
+      /* =================== spawning =================== */
+      function chaseSpeed() { return D.chase * S; }
+      function landedCount() { var n = 0, i; for (i = 0; i < hazards.length; i++) if (!hazards[i].dead) n++; return n; }
+      function spawnPoop(x, y) {
+        var p = safeHazardPos(x, y); x = p.x; y = p.y;
+        hazards.push({ type: 'poop', x: x, y: y, z: 0, vz: 0, state: 'landed', dead: false, fade: 0, seed: Math.random() * 10, age: 0, bounces: 0, hvx: 0 });
+        sPoop();
+        spawnP(x, y, 0, 0, 0.4, 9 * S, 'rgba(160,120,70,0.45)', 0, 0);
+      }
+      /* plums fall around the (top-right) tree: the dirt strip + the pavers just left of it */
+      function spawnPlum() {
+        var a = Math.random() * TAU, d = (24 + Math.random() * 108) * S;
+        var lx = tree.tx + Math.cos(a) * d * 1.15;
+        var ly = tree.ty + 8 * S + Math.abs(Math.sin(a)) * d * 0.85 + Math.random() * 36 * S;
+        lx = clamp(lx, Math.max(yard.x + 16, dirt.x - 92 * S), yard.x + yard.w - 14);
+        ly = clamp(ly, tree.y + tree.r * 1.3, Math.min(tree.ty + 175 * S, yard.y + yard.h - 16));
+        var p = safeHazardPos(lx, ly); lx = p.x; ly = p.y;
+        var z0 = Math.max(40 * S, ly - (tree.y - 6 * S));
+        hazards.push({ type: 'plum', x: lx, y: ly, z: z0, vz: 30 * S, state: 'fall', dead: false, fade: 0, seed: Math.random() * 10, age: 0,
+          bounces: 0, hvx: (Math.random() - 0.5) * 16 * S });
+      }
+      function nextOllie() { return D.ollieInt * (0.7 + Math.random() * 0.6); }
+      function nextPlum() { return D.plumInt * (0.7 + Math.random() * 0.6); }
+
+      /* =================== grunt gag =================== */
+      function doGrunt() {
+        var clank = Math.random() < 0.18;
+        var txt = clank ? '*CLANK*' : pick(GRUNTS);
+        bubbles.push({ text: txt, t: 0, dur: 1.55, y: HUDH + 60 * S + Math.random() * Math.max(40, house.top - HUDH - 170 * S),
+          seed: Math.random() * 10, clank: clank });
+        if (bubbles.length > 3) bubbles.shift();
+        if (clank) sClank(); else sGrunt(txt.length > 9);
+        for (var i = 0; i < 4; i++)
+          spawnP(W - fenceW + 6 * S, bubbles[bubbles.length - 1].y + (Math.random() - 0.5) * 30,
+            -(40 + Math.random() * 70) * S, -(60 + Math.random() * 90) * S, 0.8, 2.6 * S, '#7cc6ff', 300 * S, 0);
+        if (state !== 'play') return;
+        if (Math.random() < 0.2) {
+          junie.zoom = 1.5; junie.distract = 0;
+          toast('ZOOMIES! That startled her!', '#ffd43b'); sZoom();
+        } else {
+          junie.distract = 1.25;
+          toast(pick(JUDGE_LINES), '#a5d8ff');
+        }
+      }
+
+      /* =================== Ollie's "guarding the house" gag (v1.3) ===================
+         Every ~20-35s of normal play (never mid-squat, never in a cutscene, never twice
+         in a row without a poop in between, hard-capped to >=~25s apart) Ollie breaks
+         off, trots to the house-facing side of the picnic table, HOPS up onto the
+         tabletop, faces the house, sits proud, and announces it. Junie ignores all of
+         this. If the day ends he hops straight back down and heads for the door.   */
+      var GUARD_MAIN = "I'M AM GUARDING THE HOUSE";
+      var GUARD_ALTS = ["I'M AM DOING A PROTECT", 'NOTHING GETS PAST OLLIE'];
+      var GUARD_HEAR = "...I'M AM ALSO HEARING THAT";
+      var guardNext = 24, poopSince = true, ollieBubble = null;
+      function guardMount() { return { x: table.x, y: table.y + table.or + 34 * S }; }
+      function setOllieBubble(txt) { ollieBubble = { text: txt, t: 0, dur: 2.6 }; }
+      function tryGuard() {
+        var m = guardMount();
+        /* the mount point is a waypoint like any other: validated against the inflated
+           obstacles (incl. the segment from Ollie to it). If it isn't cleanly reachable
+           right now, just try again in a few seconds. */
+        if (!wpClear(ollie, m.x, m.y)) { guardNext = 3; return; }
+        ollie.guard = { ph: 'approach', t: 0, mx: m.x, my: m.y };
+        ollie.wp = null; ollie.pause = 0;
+      }
+      /* called from startDusk(): never let the gag run into the cutscene */
+      function cancelGuard() {
+        var g = ollie.guard;
+        ollieBubble = null;
+        if (!g) return;
+        if (g.ph === 'approach') { ollie.guard = null; ollie.air = 0; ollie.sqx = 1; ollie.sqy = 1; return; }
+        if (g.ph !== 'down') { g.ph = 'down'; g.t = 0; g.fx = ollie.x; g.fy = ollie.y; g.tx2 = g.mx; g.ty2 = g.my; }
+      }
+      function updateGuard(dt) {
+        var o = ollie, g = o.guard, k;
+        g.t += dt;
+        o.tailT += dt * (g.ph === 'sit' ? 16 : 8);
+        if (g.ph === 'approach') {
+          o.air = 0; o.sqx = 1; o.sqy = 1;
+          moveToward(o, g.mx, g.my, 78 * S, dt); avoid(o, dt);
+          o.moving = true; o.legT += dt * 9.5;
+          if (Math.hypot(o.x - g.mx, o.y - g.my) < 9 * S) {
+            g.ph = 'up'; g.t = 0; g.fx = o.x; g.fy = o.y; g.tx2 = table.x; g.ty2 = table.y;
+          }
+          return;
+        }
+        if (g.ph === 'up' || g.ph === 'down') {
+          o.moving = false;
+          k = clamp(g.t / 0.46, 0, 1);
+          var e = smooth01(k);
+          o.x = g.fx + (g.tx2 - g.fx) * e; o.y = g.fy + (g.ty2 - g.fy) * e;
+          o.air = Math.sin(k * Math.PI) * 38 * S;                 /* jump arc (shadow stays put) */
+          var st = Math.sin(k * TAU) * 0.18;                      /* squash -> stretch -> land */
+          o.sqy = 1 + st; o.sqx = 1 - st * 0.7;
+          o.ta = g.ph === 'up' ? -Math.PI / 2 : Math.PI / 2; turn(o, dt, 9);
+          if (k >= 1) {
+            o.air = 0; o.sqx = 1; o.sqy = 1;
+            if (g.ph === 'up') {
+              g.ph = 'sit'; g.t = 0; g.heard = false;
+              o.a = Math.PI / 2; o.ta = Math.PI / 2;              /* face the house */
+              g.hear = (state === 'play' && Math.random() < 0.10);
+              setOllieBubble(Math.random() < 0.86 ? GUARD_MAIN : pick(GUARD_ALTS));
+              sBoof();
+              for (var i = 0; i < 6; i++)
+                spawnP(o.x + (Math.random() - 0.5) * 28 * S, o.y + 6 * S,
+                  (Math.random() - 0.5) * 60 * S, -(20 + Math.random() * 40) * S, 0.4, 2.3 * S, 'rgba(255,255,255,0.6)', 90 * S, 0);
+            } else {
+              o.guard = null;
+              poopSince = false;                                  /* never twice without a poop between */
+              guardNext = 26 + Math.random() * 9;                 /* hard cap: >= ~25s apart */
+              o.wp = randPoint(o); o.pause = 0.3;
+            }
+          }
+          return;
+        }
+        /* sit: proud, tail going, bubble up */
+        o.moving = false; o.air = 0; o.sqx = 1.06; o.sqy = 1.06;
+        o.ta = Math.PI / 2; turn(o, dt, 6);
+        if (g.hear && !g.heard && g.t >= 0.95) { g.heard = true; doGrunt(); setOllieBubble(GUARD_HEAR); }
+        if (g.t >= 2.5) { g.ph = 'down'; g.t = 0; g.fx = o.x; g.fy = o.y; g.tx2 = g.mx; g.ty2 = g.my; }
+      }
+
+      /* =================== actions =================== */
+      function scoop(h, px, py) {
+        h.dead = true;
+        var pts = h.type === 'poop' ? 10 : 5;
+        if (h.type === 'poop') dayPoops++; else dayPlums++;
+        score += pts;
+        $('score').textContent = score;
+        if (score > best) {
+          best = score; if (!newBest) { newBest = true; }
+          api.save(BEST_KEY, '' + best);
+          $('sub').textContent = 'BEST ' + best;
+        }
+        var hy = h.y - (h.z || 0);
+        addFloater(h.x, hy - 16 * S, '+' + pts, '#b2f25c', 22);
+        addFloater(h.x, hy - 40 * S, h.type === 'poop' ? '✨🧹' : '✨', null, 18);
+        toast(h.type === 'poop' ? pick(SCOOP_LINES) : pick(PLUM_SCOOP), '#b2f25c');
+        for (var i = 0; i < 12; i++) {
+          var a = Math.random() * TAU, sp = (40 + Math.random() * 110) * S;
+          spawnP(h.x, hy, Math.cos(a) * sp, Math.sin(a) * sp - 30 * S, 0.5 + Math.random() * 0.3,
+            2.5 * S, (i % 3 === 0) ? '#fff' : '#ffe066', 120 * S, 1);
+        }
+        sScoop();
+      }
+      function eat(h) {
+        h.dead = true;
+        junie.target = null; junie.chomp = 0.8; junie.zoom = 0;
+        shake(7 * S, 0.42);
+        sChomp();
+        addFloater(junie.x, junie.y - 42 * S, 'NOM!', '#94d82d', 28);
+        for (var i = 0; i < 14; i++) {
+          var a = Math.random() * TAU, sp = (20 + Math.random() * 70) * S;
+          spawnP(h.x, h.y, Math.cos(a) * sp, Math.sin(a) * sp - 50 * S, 0.7 + Math.random() * 0.5,
+            3 * S + Math.random() * 2 * S, '#74b816', -40 * S, 2);
+        }
+        lives--;
+        updateHUD();
+        toast(h.type === 'plum' ? pick(PLUM_EAT) : pick(EAT_LINES), '#ff8787');
+        if (lives <= 0) { pendingOver = 0.9; sLose(); }
+      }
+      function onTap(x, y) {
+        if (state !== 'play') return;
+        var r = Math.max(44, 34 * S), bestH = null, bd = 1e9, i;
+        for (i = 0; i < hazards.length; i++) {
+          var h = hazards[i]; if (h.dead) continue;
+          var d = Math.min(Math.hypot(h.x - x, h.y - (h.z || 0) - y), Math.hypot(h.x - x, h.y - y));
+          if (d < r && d < bd) { bd = d; bestH = h; }
+        }
+        if (bestH) { scoop(bestH, x, y); }
+        else { for (i = 0; i < 4; i++) spawnP(x, y, (Math.random() - 0.5) * 60 * S, (Math.random() - 0.5) * 60 * S, 0.3, 2 * S, 'rgba(255,255,255,0.5)', 0, 0); }
+      }
+
+      /* =================== state =================== */
+      function clearJunieAI() {
+        junie.target = null; junie.chomp = 0; junie.chompP = 0; junie.distract = 0;
+        junie.zoom = 0; junie.notice = 0;
+      }
+      function startGame() {
+        state = 'play'; playT = 0; score = 0; lives = 3; dayN = 1; pendingOver = 0; newBest = false;
+        D = dayDiff(1); DLEN = dayLen(1); dayT = 0; dayPoops = 0; dayPlums = 0; lastPct = -1; lastSunGlyph = '';
+        nightK = 0; doorGlow = 0; doorPulse = 0; holdT = 0; duskT = 0; dawnT = 0;
+        houseBubble = null; calledOnce = false; exitBusy = false;
+        hazards.length = 0; floaters.length = 0; bubbles.length = 0;
+        for (var i = 0; i < P_MAX; i++) parts[i].on = false;
+        junie.x = clamp(yard.x + yard.w * 0.62, yard.x + 30, dirt.x - 24 * S); junie.y = yard.y + yard.h * 0.4;
+        junie.hidden = false; junie.exit = 0; junie.pause = 0;
+        clearJunieAI(); junie.wp = randPoint(junie); junie.a = Math.PI * 0.6;
+        ollie.x = yard.x + yard.w * 0.32; ollie.y = yard.y + yard.h * 0.62;
+        ollie.hidden = false; ollie.exit = 0; ollie.pause = 0; ollie.squat = 0; ollie.wp = randPoint(ollie); ollie.a = -Math.PI * 0.4;
+        ollie.guard = null; ollie.air = 0; ollie.sqx = 1; ollie.sqy = 1; ollieBubble = null;
+        guardNext = 20 + Math.random() * 15; poopSince = true;
+        resetStuck(junie); resetStuck(ollie);
+        ollieNext = 2.0; plumNext = 4 + Math.random() * 3; gruntNext = 5 + Math.random() * 5;
+        $('title').classList.add('hidden'); $('over').classList.add('hidden'); $('recap').classList.add('hidden');
+        $('bigalert').classList.remove('show');
+        updateHUD(); pubDebug();
+      }
+      /* ----- end-of-day: the dogs get called in for the night ----- */
+      function startDusk() {
+        state = 'dusk'; duskT = 0; holdT = 0; nightK = 0; doorGlow = 0; doorPulse = 0;
+        calledOnce = false; exitBusy = false; houseBubble = null; cricketNext = 0.6;
+        pendingOver = 0;
+        clearJunieAI(); ollie.squat = 0;
+        cancelGuard();   /* if Ollie is up on the table he hops straight back down */
+        junie.exit = 0; ollie.exit = 0;
+        $('bigalert').classList.remove('show');
+        pubDebug();
+      }
+      function showRecap() {
+        if (state !== 'dusk') return;
+        state = 'recap'; nightK = 1; doorGlow = 1;
+        junie.hidden = true; ollie.hidden = true; junie.exit = 0; ollie.exit = 0;
+        hazards.length = 0; houseBubble = null;
+        $('rday').textContent = dayN;
+        $('rpoop').textContent = dayPoops;
+        $('rplum').textContent = dayPlums;
+        $('rscore').textContent = score;
+        $('rlives').textContent = lives;
+        $('rquip').textContent = '“' + dayQuip(dayN) + '”';
+        $('rnext').textContent = (dayN + 1);
+        $('recap').classList.remove('hidden');
+        pubDebug();
+      }
+      function skipNight() { if (state === 'dusk') showRecap(); }
+      /* recap "START DAY N+1" -> sunrise wipe -> the next, faster day */
+      function startNextDay() {
+        if (state !== 'recap') return;
+        $('recap').classList.add('hidden');
+        dayN++;
+        D = dayDiff(dayN); DLEN = dayLen(dayN);
+        if (dayN > bestDay) { bestDay = dayN; api.save(BESTDAY_KEY, '' + bestDay); }
+        dayT = 0; dayPoops = 0; dayPlums = 0; lastPct = -1; lastSunGlyph = '';
+        hazards.length = 0; houseBubble = null; doorGlow = 0; doorPulse = 0; holdT = 0;
+        state = 'dawn'; dawnT = 0;
+        /* the dogs trot back out of the back door.
+           v1.3: the exit targets are VALIDATED like any other waypoint (point clear of
+           every inflated obstacle AND the segment from the door clear) — Ollie's old
+           hard-coded target sent him straight into the chairs' pocket on day 2. */
+        junie.x = door.x - 12 * S; junie.y = door.y - 4 * S; junie.hidden = false; junie.exit = 0; junie.pause = 0;
+        clearJunieAI(); junie.a = -Math.PI / 2;
+        junie.wp = pickWaypoint(junie, clamp(yard.x + yard.w * 0.58, yard.x + 40, dirt.x - 26 * S), yard.y + yard.h * 0.38);
+        ollie.x = door.x + 12 * S; ollie.y = door.y - 2 * S; ollie.hidden = false; ollie.exit = 0; ollie.pause = 0; ollie.squat = 0;
+        ollie.a = -Math.PI / 2;
+        ollie.guard = null; ollie.air = 0; ollie.sqx = 1; ollie.sqy = 1; ollieBubble = null;
+        guardNext = 18 + Math.random() * 14; poopSince = true;
+        resetStuck(junie); resetStuck(ollie);
+        ollie.wp = pickWaypoint(ollie, yard.x + yard.w * 0.28, yard.y + yard.h * 0.56);
+        ollieNext = Math.max(1.2, D.ollieInt * 0.6); plumNext = Math.max(1.2, D.plumInt * 0.55);
+        gruntNext = 4 + Math.random() * 5;
+        updateHUD(); pubDebug();
+        sSunrise();
+        toast('☀️ DAY ' + dayN, '#ffd43b');
+      }
+      function gameOver() {
+        state = 'over'; nightK = 0;
+        hazards.length = 0; junie.target = null; ollieBubble = null;
+        if (dayN > bestDay) { bestDay = dayN; api.save(BESTDAY_KEY, '' + bestDay); }
+        $('fscore').textContent = score;
+        $('fday').textContent = dayN;
+        $('fbest').textContent = best;
+        $('fbestday').textContent = bestDay;
+        $('newbest').textContent = newBest && score > 0 ? '★ NEW BEST! ★' : '';
+        $('verdict').textContent = verdict(score);
+        $('over').classList.remove('hidden');
+        pubDebug();
+      }
+      function verdict(s) {
+        if (s < 40) return 'Junie did not even break a sweat. The yard is hers now.';
+        if (s < 100) return 'A valiant effort. Junie still got a snack (or three).';
+        if (s < 200) return 'Solid scooping. The vet is only mildly concerned.';
+        if (s < 330) return 'Elite Poop Patrol. Ollie literally cannot keep up with you.';
+        return 'LEGENDARY. Junie ate normal dog food tonight. Unprecedented.';
+      }
+
+      /* =================== update =================== */
+      function smooth01(x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }
+      function update(dt) {
+        gt += dt;
+        junie._goal = false; ollie._goal = false;   /* set again by moveToward this frame */
+        if (state === 'play') {
+          playT += dt; dayT += dt;
+          /* day progress meter (DOM, only touched when the % actually changes) */
+          var pct = clamp(dayT / DLEN, 0, 1), pcti = Math.round(pct * 100);
+          if (pcti !== lastPct) {
+            lastPct = pcti;
+            $('dayfill').style.width = pcti + '%';
+            $('daysun').style.left = pcti + '%';
+            var glyph = pcti >= 82 ? '🌇' : '☀️';
+            if (glyph !== lastSunGlyph) { lastSunGlyph = glyph; $('daysun').textContent = glyph; }
+          }
+          /* spawners (Ollie never squats while he is doing the guard bit) */
+          if (ollie.squat <= 0 && !ollie.guard) {
+            ollieNext -= dt;
+            if (ollieNext <= 0 && landedCount() < D.maxHaz) { ollie.squat = 0.78; ollieNext = nextOllie(); }
+          }
+          /* Ollie's "guarding the house" gag: only in normal play, never mid-squat,
+             and never twice in a row without a poop in between */
+          if (!ollie.guard && ollie.squat <= 0) {
+            guardNext -= dt;
+            if (guardNext <= 0) { if (poopSince) tryGuard(); else guardNext = 2.5; }
+          }
+          plumNext -= dt;
+          if (plumNext <= 0) { if (landedCount() < D.maxHaz) spawnPlum(); plumNext = nextPlum(); }
+          gruntNext -= dt;
+          if (gruntNext <= 0) { doGrunt(); gruntNext = 8 + Math.random() * 12; }
+          if (pendingOver > 0) { pendingOver -= dt; if (pendingOver <= 0) gameOver(); }
+          else if (dayT >= DLEN && lives > 0) startDusk();   /* the day is over: call them in */
+        }
+        if (state === 'dusk') updateDusk(dt);
+        else if (state === 'recap') updateNight(dt);
+        else if (state === 'dawn') { updateDawn(dt); updateOllie(dt); updateJunie(dt); }
+        else { updateOllie(dt); updateJunie(dt); }
+        /* stuck watchdog — runs every frame in EVERY moving state (play, dawn, dusk) */
+        tickStuck(junie, dt); tickStuck(ollie, dt);
+        updateHazards(dt);
+        updateParts(dt);
+        /* floaters / bubbles / shake / door fx */
+        for (var i = floaters.length - 1; i >= 0; i--) { var f = floaters[i]; f.t += dt; if (f.t > f.life) floaters.splice(i, 1); }
+        for (i = bubbles.length - 1; i >= 0; i--) { var b = bubbles[i]; b.t += dt; if (b.t > b.dur) bubbles.splice(i, 1); }
+        if (ollieBubble) {
+          ollieBubble.t += dt;
+          if (ollieBubble.t > ollieBubble.dur || (ollie.guard && ollie.guard.ph === 'down')) ollieBubble = null;
+        }
+        if (houseBubble) { houseBubble.t += dt; if (houseBubble.t > houseBubble.dur) houseBubble = null; }
+        if (doorPulse > 0) doorPulse = Math.max(0, doorPulse - dt * 1.5);
+        if (shakeT > 0) { shakeT -= dt; if (shakeT <= 0) shakeM = 0; }
+        pubDebug();   /* live positions / stuck stats for the test hooks */
+      }
+      /* ----- dusk cutscene ----- */
+      function updateDusk(dt) {
+        duskT += dt;
+        nightK = smooth01(Math.min(1, duskT / 3));      /* day -> golden hour -> night */
+        if (!calledOnce && duskT >= 0.45) {
+          calledOnce = true;
+          houseBubble = { text: pick(CALL_LINES), t: 0, dur: 3.4 };
+          sWhistle();
+        }
+        duskDog(junie, dt); duskDog(ollie, dt);
+        /* a dog that STILL hasn't made it inside ~6.5s after the call (wedged, whatever)
+           just fades out where it is — the cutscene can never soft-lock on geometry */
+        if (duskT > 6.5) {
+          if (!junie.hidden && junie.exit <= 0) junie.exit = 0.0001;
+          if (!ollie.hidden && ollie.exit <= 0 && !ollie.guard) ollie.exit = 0.0001;
+        }
+        if (junie.hidden && ollie.hidden) {
+          doorGlow = Math.min(1, doorGlow + dt * 2.2);
+          holdT += dt;
+          if (holdT >= 1.0) showRecap();                 /* hold the quiet night a beat */
+        }
+        if (duskT > 12) showRecap();                     /* safety: never soft-lock the cutscene */
+        if (nightK > 0.82) { cricketNext -= dt; if (cricketNext <= 0) { sChirp(); cricketNext = 0.55 + Math.random() * 1.1; } }
+      }
+      function duskDog(d, dt) {
+        if (d.hidden) return;
+        /* Ollie called in while up on the table: finish the hop-down first, then trot in */
+        if (d === ollie && ollie.guard) { updateGuard(dt); return; }
+        if (d.exit > 0) {                                /* slipping inside */
+          d.exit += dt; d.moving = false;
+          if (d.exit >= 0.42) {
+            d.hidden = true; d.exit = 0; exitBusy = false; doorPulse = 1;
+            sDoorIn();
+            addFloater(door.x, door.y - 30 * S, '✨', null, 24);
+            for (var i = 0; i < 8; i++)
+              spawnP(door.x + (Math.random() - 0.5) * 26 * S, door.y - 4 * S - Math.random() * 14 * S,
+                (Math.random() - 0.5) * 50 * S, -(30 + Math.random() * 60) * S, 0.7, 2.4 * S, '#ffe9a8', 40 * S, 1);
+          }
+          return;
+        }
+        d.tailT += dt * 14;
+        if (dist(d, door) < 15 * S) {
+          d.moving = false;
+          if (!exitBusy) { exitBusy = true; d.exit = 0.0001; }   /* one at a time */
+          else { d.ta = Math.atan2(door.y - d.y, door.x - d.x); turn(d, dt, 8); }
+          return;
+        }
+        moveToward(d, door.x, door.y, 175 * S, dt);
+        avoid(d, dt);
+        d.moving = true; d.legT += dt * 13;
+      }
+      /* ----- quiet night under the recap card ----- */
+      function updateNight(dt) {
+        nightK = 1;
+        cricketNext -= dt;
+        if (cricketNext <= 0) { sChirp(); cricketNext = 0.6 + Math.random() * 1.3; }
+      }
+      /* ----- sunrise wipe, then play resumes ----- */
+      function updateDawn(dt) {
+        dawnT += dt;
+        nightK = 1 - smooth01(Math.min(1, dawnT / 1.0));
+        if (dawnT >= 1.55) { nightK = 0; state = 'play'; pubDebug(); }
+      }
+      function updateOllie(dt) {
+        var o = ollie;
+        if (o.guard) { updateGuard(dt); return; }
+        o.air = 0; o.sqx = 1; o.sqy = 1;
+        o.tailT += dt * (o.squat > 0 ? 20 : 6);
+        if (o.squat > 0) {
+          o.moving = false; o.squat -= dt;
+          if (o.squat <= 0) {
+            spawnPoop(o.x - Math.cos(o.a) * 16 * S, o.y - Math.sin(o.a) * 16 * S);
+            addFloater(o.x, o.y - 34 * S, 'phew', '#ced4da', 12);
+            poopSince = true;   /* the guard gag is allowed again */
+          }
+          return;
+        }
+        if (o.pause > 0) { o.pause -= dt; o.moving = false; avoid(o, dt); }
+        else {
+          if (!o.wp || dist(o, o.wp) < 10 * S) {
+            if (Math.random() < 0.4) o.pause = 0.5 + Math.random() * 1.4;
+            o.wp = randPoint(o);
+          }
+          moveToward(o, o.wp.x, o.wp.y, 46 * S, dt); avoid(o, dt); o.moving = true;
+        }
+        o.legT += dt * (o.moving ? 8.5 : 0);
+      }
+      function updateJunie(dt) {
+        var j = junie;
+        j.tailT += dt * (j.target ? 15 : (j.chomp > 0 ? 22 : 7));
+        if (j.chomp > 0) {
+          j.chomp -= dt; j.moving = false;
+          j.chompP = Math.abs(Math.sin(j.chomp * 22));
+          if (j.chomp <= 0) j.chompP = 0;
+          return;
+        }
+        j.chompP = 0;
+        if (j.zoom > 0) j.zoom -= dt;
+        if (j.distract > 0) {
+          j.distract -= dt; j.moving = false; j.sniff = false;
+          j.ta = 0; turn(j, dt, 5);
+          return;
+        }
+        /* acquire nearest live hazard */
+        if (state === 'play') {
+          var bestH = null, bd = 1e9, i;
+          for (i = 0; i < hazards.length; i++) {
+            var h = hazards[i];
+            if (h.dead) continue;
+            if (h.type === 'plum' && h.state !== 'landed') continue;
+            var d = (h.x - j.x) * (h.x - j.x) + (h.y - j.y) * (h.y - j.y);
+            if (d < bd) { bd = d; bestH = h; }
+          }
+          if (bestH) {
+            if (!j.target) { bigAlert('JUNIE NO!'); sAlert(); j.notice = D.lockOn; }
+            j.target = bestH;
+          } else j.target = null;
+        } else j.target = null;
+
+        if (j.target) {
+          j.sniff = false;
+          if (j.notice > 0) {
+            j.notice -= dt; j.moving = false;
+            j.ta = Math.atan2(j.target.y - j.y, j.target.x - j.x); turn(j, dt, 14);
+            return;
+          }
+          var spd = chaseSpeed() * (j.zoom > 0 ? 1.6 : 1);
+          moveToward(j, j.target.x, j.target.y, spd, dt);
+          avoid(j, dt);
+          j.moving = true;
+          dustAcc += dt;
+          if (dustAcc > 0.055) {
+            dustAcc = 0;
+            spawnP(j.x - Math.cos(j.a) * 20 * S, j.y - Math.sin(j.a) * 20 * S + 4 * S,
+              (Math.random() - 0.5) * 30 * S, -(10 + Math.random() * 30) * S, 0.45, 3 * S, 'rgba(222,206,160,0.55)', 0, 0);
+          }
+          if (dist(j, j.target) < 15 * S) eat(j.target);
+        } else {
+          if (j.pause > 0) { j.pause -= dt; j.moving = false; j.sniff = true; avoid(j, dt); }
+          else {
+            j.sniff = false;
+            if (!j.wp || dist(j, j.wp) < 10 * S) {
+              if (Math.random() < 0.45) j.pause = 0.6 + Math.random() * 1.6;
+              j.wp = randPoint(j);
+            }
+            var ws = (D.wander + (j.zoom > 0 ? 110 : 0)) * S;
+            moveToward(j, j.wp.x, j.wp.y, ws, dt); avoid(j, dt); j.moving = true;
+            if (j.zoom > 0) {
+              dustAcc += dt; if (dustAcc > 0.06) {
+                dustAcc = 0;
+                spawnP(j.x - Math.cos(j.a) * 20 * S, j.y - Math.sin(j.a) * 20 * S, (Math.random() - 0.5) * 30 * S, -20 * S, 0.4, 3 * S, 'rgba(222,206,160,0.5)', 0, 0);
+              }
+            }
+          }
+        }
+        j.legT += dt * (j.moving ? (j.target ? 16 : 9) : 0);
+      }
+      function updateHazards(dt) {
+        var i, h;
+        for (i = hazards.length - 1; i >= 0; i--) {
+          h = hazards[i];
+          h.age += dt;
+          if (h.dead) { hazards.splice(i, 1); if (junie.target === h) junie.target = null; continue; }
+          /* end of day: anything still on the ground gently fades out (no cheap losses) */
+          if (state === 'dusk' || state === 'recap') {
+            h.fade += dt / 0.8;
+            if (h.fade >= 1) { hazards.splice(i, 1); if (junie.target === h) junie.target = null; continue; }
+          }
+          if (h.type === 'plum' && h.state === 'fall') {
+            h.vz -= 1050 * S * dt;
+            h.z += h.vz * dt;
+            h.x += h.hvx * dt;
+            if (h.z <= 0) {
+              h.z = 0; h.bounces++;
+              if (h.bounces >= 3 || Math.abs(h.vz) < 90 * S) {
+                h.state = 'landed'; h.z = 0; sPlop();
+                for (var k = 0; k < 5; k++) spawnP(h.x, h.y, (Math.random() - 0.5) * 70 * S, -(20 + Math.random() * 40) * S, 0.4, 2.4 * S, 'rgba(150,210,120,0.7)', 160 * S, 0);
+              } else { h.vz = -h.vz * 0.42; sPlop(); }
+            }
+          }
+        }
+      }
+      function updateParts(dt) {
+        for (var i = 0; i < P_MAX; i++) {
+          var p = parts[i]; if (!p.on) continue;
+          p.t += dt; if (p.t >= p.life) { p.on = false; continue; }
+          p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt;
+        }
+      }
+
+      /* =================== background paint (PRERENDERED) ===================
+         The whole static yard is painted ONCE into the offscreen `bg` canvas here
+         (and only re-painted on resize). render() just blits it. Never draw the
+         pavers / dirt / house / chairs per-frame. All texture uses hsh() noise. */
+      function paintBG() {
+        bg.width = Math.max(1, Math.round(W * DPR)); bg.height = Math.max(1, Math.round(H * DPR));
+        var c = bgx;
+        c.setTransform(DPR, 0, 0, DPR, 0, 0);
+        paintPavers(c);
+        paintDirt(c);
+        paintTrunk(c);
+        paintProps(c);
+        paintChair(c, chairs[0]); paintChair(c, chairs[1]);
+        paintTable(c);
+        drawFence(c);
+        paintHouse(c);
+      }
+      /* running-bond patio pavers in warm grey/tan, thin grout, per-stone tint */
+      function paintPavers(c) {
+        c.fillStyle = '#8a7e6f'; c.fillRect(0, 0, W, H);          /* grout */
+        var ph = Math.max(20, Math.round(30 * S)), pw = Math.max(30, Math.round(46 * S)), g = Math.max(1.2, 1.7 * S);
+        var row = 0, col, x, y, n, n2;
+        for (y = -ph; y < H + ph; y += ph, row++) {
+          var off = (row % 2) ? -pw / 2 : 0;
+          col = 0;
+          for (x = off; x < W + pw; x += pw, col++) {
+            n = hsh(row * 131.7 + col * 17.3);
+            n2 = hsh(row * 53.1 + col * 91.7 + 4.2);
+            c.fillStyle = 'hsl(' + (30 + (n - 0.5) * 12).toFixed(1) + ',' + (12 + n * 9).toFixed(1) + '%,' + (64 + (n2 - 0.5) * 13).toFixed(1) + '%)';
+            c.fillRect(x + g, y + g, pw - g * 2, ph - g * 2);
+            c.fillStyle = 'rgba(255,255,255,0.13)';
+            c.fillRect(x + g, y + g, pw - g * 2, 2 * S);          /* top highlight */
+            if (n2 > 0.58) {                                       /* the odd chip / stain */
+              c.fillStyle = 'rgba(80,64,48,0.1)';
+              c.fillRect(x + g + n * (pw - 16 * S), y + g + 3 * S + n2 * (ph - 12 * S), 6 * S, 3.5 * S);
+            }
+          }
+        }
+      }
+      /* full-height bare-dirt strip on the right, organic edge, speckles + pebbles */
+      function paintDirt(c) {
+        var i, e;
+        if (!dirt.edge.length) return;
+        c.fillStyle = '#7d5a3a';
+        c.beginPath(); c.moveTo(dirt.edge[0].x, dirt.edge[0].y);
+        for (i = 1; i < dirt.edge.length; i++) { e = dirt.edge[i]; c.lineTo(e.x, e.y); }
+        c.lineTo(W + 10, H + 50); c.lineTo(W + 10, -50); c.closePath(); c.fill();
+        /* damp / shaded band right up against the fence */
+        c.fillStyle = 'rgba(40,24,8,0.12)'; c.fillRect(W - fenceW - 16 * S, 0, 16 * S, H);
+        /* deterministic speckles + little stones */
+        for (i = 0; i < 170; i++) {
+          var py = hsh(i * 7.71 + 2.2) * H;
+          var px = dirt.x - 12 * S + hsh(i * 3.13 + 5.5) * (W - fenceW - dirt.x + 10 * S);
+          if (px < dirtEdgeX(py) + 3 * S || px > W - fenceW - 3 * S) continue;
+          var rn = hsh(i * 9.4 + 1.1);
+          if (rn > 0.82) {
+            c.fillStyle = '#9b7b58'; cir(c, px, py, (1.6 + rn) * S); c.fill();
+            c.fillStyle = 'rgba(255,255,255,0.2)'; cir(c, px - 0.7 * S, py - 0.7 * S, 0.8 * S); c.fill();
+          } else {
+            c.fillStyle = rn > 0.4 ? 'rgba(58,36,16,0.38)' : 'rgba(126,96,62,0.45)';
+            cir(c, px, py, (0.9 + rn * 1.2) * S); c.fill();
+          }
+        }
+        /* soft shadow where the pavers meet the dirt */
+        c.strokeStyle = 'rgba(60,40,20,0.35)'; c.lineWidth = 3 * S; c.lineJoin = 'round';
+        c.beginPath(); c.moveTo(dirt.edge[0].x, dirt.edge[0].y);
+        for (i = 1; i < dirt.edge.length; i++) c.lineTo(dirt.edge[i].x, dirt.edge[i].y);
+        c.stroke();
+      }
+      function paintTrunk(c) {
+        var tx = tree.tx, ty = tree.ty;
+        /* mulch ring + roots in the dirt */
+        c.fillStyle = 'rgba(74,46,22,0.3)'; ell(c, tx, ty + 3 * S, 32 * S, 13 * S); c.fill();
+        c.strokeStyle = 'rgba(90,58,28,0.55)'; c.lineWidth = 3.4 * S; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(tx - 14 * S, ty + 4 * S); c.quadraticCurveTo(tx - 26 * S, ty + 7 * S, tx - 34 * S, ty + 3 * S); c.stroke();
+        c.beginPath(); c.moveTo(tx + 14 * S, ty + 4 * S); c.quadraticCurveTo(tx + 26 * S, ty + 8 * S, tx + 32 * S, ty + 5 * S); c.stroke();
+        c.fillStyle = 'rgba(0,0,0,0.16)'; ell(c, tx, ty + 4 * S, 20 * S, 8 * S); c.fill();
+        c.fillStyle = '#7a5230'; c.strokeStyle = '#4d3018'; c.lineWidth = 2.5 * S; c.lineJoin = 'round';
+        c.beginPath();
+        c.moveTo(tx - 12 * S, ty);
+        c.quadraticCurveTo(tx - 8 * S, ty - 34 * S, tree.x - 11 * S, tree.y + 4 * S);
+        c.lineTo(tree.x + 11 * S, tree.y + 4 * S);
+        c.quadraticCurveTo(tx + 8 * S, ty - 34 * S, tx + 12 * S, ty);
+        c.quadraticCurveTo(tx + 17 * S, ty + 6 * S, tx + 24 * S, ty + 7 * S);
+        c.lineTo(tx - 24 * S, ty + 7 * S);
+        c.quadraticCurveTo(tx - 17 * S, ty + 6 * S, tx - 12 * S, ty);
+        c.closePath(); c.fill(); c.stroke();
+        c.strokeStyle = 'rgba(60,32,10,0.4)'; c.lineWidth = 1.6 * S;
+        c.beginPath(); c.moveTo(tx - 3 * S, ty + 2 * S); c.quadraticCurveTo(tx - 4 * S, ty - 20 * S, tx - 2 * S, ty - 34 * S); c.stroke();
+        c.beginPath(); c.moveTo(tx + 5 * S, ty + 2 * S); c.quadraticCurveTo(tx + 6 * S, ty - 18 * S, tx + 4 * S, ty - 30 * S); c.stroke();
+      }
+      /* hose, tennis ball, potted plants */
+      function paintProps(c) {
+        var i;
+        /* coiled hose (now top-left on the pavers) */
+        var hx = decor.hose.x, hy = decor.hose.y;
+        c.strokeStyle = 'rgba(0,0,0,0.12)'; c.lineWidth = 6 * S;
+        ell(c, hx, hy + 3 * S, 24 * S, 17 * S); c.stroke();
+        c.strokeStyle = '#2b8a3e'; c.lineWidth = 5 * S;
+        for (i = 0; i < 3; i++) { ell(c, hx, hy, (12 + i * 5.5) * S, (8 + i * 4) * S); c.stroke(); }
+        c.beginPath(); c.moveTo(hx + 24 * S, hy + 6 * S); c.quadraticCurveTo(hx + 42 * S, hy + 4 * S, hx + 48 * S, hy - 7 * S); c.stroke();
+        c.fillStyle = '#d9a02b'; cir(c, hx + 49 * S, hy - 8 * S, 3.6 * S); c.fill();
+        /* tennis ball */
+        var b = decor.ball;
+        c.fillStyle = 'rgba(0,0,0,0.14)'; ell(c, b.x + 1 * S, b.y + 3 * S, 7.5 * S, 4 * S); c.fill();
+        c.fillStyle = '#d3f04a'; cir(c, b.x, b.y, 7 * S); c.fill();
+        c.strokeStyle = '#3a5a10'; c.lineWidth = 1.5 * S; cir(c, b.x, b.y, 7 * S); c.stroke();
+        c.strokeStyle = '#fff'; c.lineWidth = 1.8 * S;
+        c.beginPath(); c.arc(b.x - 5.5 * S, b.y, 8 * S, -0.65, 0.65); c.stroke();
+        c.beginPath(); c.arc(b.x + 5.5 * S, b.y, 8 * S, Math.PI - 0.65, Math.PI + 0.65); c.stroke();
+        /* potted plants (it is a patio now) */
+        for (i = 0; i < decor.pots.length; i++) paintPot(c, decor.pots[i]);
+      }
+      function paintPot(c, p) {
+        var s = S, i;
+        c.fillStyle = 'rgba(0,0,0,0.18)'; ell(c, p.x + 1 * s, p.y + 6 * s, 13 * s, 6 * s); c.fill();
+        c.lineJoin = 'round'; c.strokeStyle = '#7d3f1e'; c.lineWidth = 2 * s; c.fillStyle = '#c4683a';
+        c.beginPath(); c.moveTo(p.x - 10 * s, p.y - 5 * s); c.lineTo(p.x + 10 * s, p.y - 5 * s);
+        c.lineTo(p.x + 7 * s, p.y + 7 * s); c.lineTo(p.x - 7 * s, p.y + 7 * s); c.closePath(); c.fill(); c.stroke();
+        c.fillStyle = '#d8794a'; rr(c, p.x - 11.5 * s, p.y - 9.5 * s, 23 * s, 5 * s, 2 * s); c.fill();
+        c.strokeStyle = '#7d3f1e'; rr(c, p.x - 11.5 * s, p.y - 9.5 * s, 23 * s, 5 * s, 2 * s); c.stroke();
+        c.lineCap = 'round';
+        for (i = 0; i < 7; i++) {
+          var a = -Math.PI / 2 + (i - 3) * 0.4, L = (10 + hsh(i * 3.3 + p.k * 7.7) * 9) * s;
+          c.strokeStyle = (i % 2) ? '#2f9e44' : '#40bf52'; c.lineWidth = 3.4 * s;
+          c.beginPath(); c.moveTo(p.x, p.y - 8 * s);
+          c.quadraticCurveTo(p.x + Math.cos(a) * L * 0.5, p.y - 8 * s + Math.sin(a) * L * 0.9,
+            p.x + Math.cos(a) * L * 1.15, p.y - 8 * s + Math.sin(a) * L - 3 * s);
+          c.stroke();
+        }
+        if (p.k) {
+          c.fillStyle = '#ff6b9d';
+          for (i = 0; i < 3; i++) { cir(c, p.x + (i - 1) * 7 * s, p.y - 19 * s - hsh(i + 9.1) * 6 * s, 2.5 * s); c.fill(); }
+        }
+      }
+      /* shared outdoor-furniture palette (v1.3): warm cedar/oak — light tan slats,
+         darker rails, chunky dark-brown cartoon outline */
+      var WOOD = '#dcaa70', WOOD_D = '#c08c52', WOOD_LN = '#5b3a1a';
+      /* a top-down Adirondack chair: fanned slatted back, wide flat arms, slatted seat */
+      function paintChair(c, ch) {
+        if (!ch) return;
+        var s = S * 0.95, i;
+        c.save(); c.translate(ch.x, ch.y);
+        c.fillStyle = 'rgba(0,0,0,0.2)'; ell(c, 3 * s, 5 * s, 32 * s, 25 * s); c.fill();
+        c.rotate(ch.a);
+        c.lineJoin = 'round'; c.lineCap = 'round';
+        var wood = WOOD, woodD = WOOD_D, line = WOOD_LN;   /* natural cedar/oak (v1.3) */
+        /* armrests */
+        c.fillStyle = woodD; c.strokeStyle = line; c.lineWidth = 2 * s;
+        rr(c, -17 * s, -26 * s, 41 * s, 10 * s, 4 * s); c.fill(); c.stroke();
+        rr(c, -17 * s, 16 * s, 41 * s, 10 * s, 4 * s); c.fill(); c.stroke();
+        /* fanned back: 6 splayed slats, widening away from the seat */
+        for (i = 0; i < 6; i++) {
+          var k = (i - 2.5) / 2.5;
+          c.strokeStyle = line; c.lineWidth = 6.6 * s;
+          c.beginPath(); c.moveTo(-9 * s, k * 7.5 * s); c.lineTo(-33 * s, k * 19 * s); c.stroke();
+          c.strokeStyle = wood; c.lineWidth = 4.4 * s;
+          c.beginPath(); c.moveTo(-9 * s, k * 7.5 * s); c.lineTo(-33 * s, k * 19 * s); c.stroke();
+        }
+        /* curved top rail across the slat ends */
+        c.strokeStyle = line; c.lineWidth = 5.4 * s;
+        c.beginPath(); c.moveTo(-31 * s, -21 * s); c.quadraticCurveTo(-39 * s, 0, -31 * s, 21 * s); c.stroke();
+        c.strokeStyle = woodD; c.lineWidth = 3.4 * s;
+        c.beginPath(); c.moveTo(-31 * s, -21 * s); c.quadraticCurveTo(-39 * s, 0, -31 * s, 21 * s); c.stroke();
+        /* seat (slatted) */
+        c.fillStyle = wood; c.strokeStyle = line; c.lineWidth = 2 * s;
+        rr(c, -9 * s, -15.5 * s, 26 * s, 31 * s, 4 * s); c.fill(); c.stroke();
+        c.strokeStyle = 'rgba(0,0,0,0.22)'; c.lineWidth = 1.6 * s;
+        for (i = 1; i < 4; i++) { var sx = -9 * s + i * 6.5 * s; c.beginPath(); c.moveTo(sx, -14 * s); c.lineTo(sx, 14 * s); c.stroke(); }
+        /* front lip */
+        c.fillStyle = woodD; c.strokeStyle = line; c.lineWidth = 2 * s;
+        rr(c, 17 * s, -16.5 * s, 6.5 * s, 33 * s, 3 * s); c.fill(); c.stroke();
+        /* a mug parked on one armrest (evening shift) */
+        if (ch.mug) {
+          c.fillStyle = '#fffdf2'; c.strokeStyle = '#3b3326'; c.lineWidth = 1.8 * s;
+          cir(c, 13 * s, -21 * s, 5.2 * s); c.fill(); c.stroke();
+          c.beginPath(); c.arc(13 * s + 6.6 * s, -21 * s, 2.6 * s, -1.5, 1.5); c.stroke();
+          c.fillStyle = '#6f4e2a'; cir(c, 13 * s, -21 * s, 3.3 * s); c.fill();
+        }
+        c.restore();
+      }
+      /* v1.3 — top-down picnic table by the plum tree: slatted wooden tabletop with a
+         darker outline + two slimmer slatted bench seats along both long sides, same
+         wood palette as the chairs, soft drop shadow. (It is also a steering obstacle.) */
+      function paintTable(c) {
+        if (!table) return;
+        var s = S, i, x0;
+        c.save(); c.translate(table.x, table.y);
+        c.lineJoin = 'round'; c.lineCap = 'round';
+        c.fillStyle = 'rgba(0,0,0,0.2)'; ell(c, 3 * s, 7 * s, 54 * s, 45 * s); c.fill();
+        /* bench seats (slim slatted rectangles on both long sides) */
+        c.fillStyle = WOOD_D; c.strokeStyle = WOOD_LN; c.lineWidth = 2.2 * s;
+        rr(c, -42 * s, -36 * s, 84 * s, 13.5 * s, 3.5 * s); c.fill(); c.stroke();
+        rr(c, -42 * s, 22.5 * s, 84 * s, 13.5 * s, 3.5 * s); c.fill(); c.stroke();
+        c.strokeStyle = 'rgba(0,0,0,0.18)'; c.lineWidth = 1.5 * s;
+        for (i = 1; i < 5; i++) {
+          x0 = -42 * s + i * 16.8 * s;
+          c.beginPath(); c.moveTo(x0, -34 * s); c.lineTo(x0, -24.5 * s); c.stroke();
+          c.beginPath(); c.moveTo(x0, 24.5 * s); c.lineTo(x0, 34 * s); c.stroke();
+        }
+        /* tabletop */
+        c.fillStyle = WOOD; c.strokeStyle = WOOD_LN; c.lineWidth = 2.6 * s;
+        rr(c, -45 * s, -21 * s, 90 * s, 42 * s, 5 * s); c.fill(); c.stroke();
+        /* slat seams */
+        c.strokeStyle = 'rgba(0,0,0,0.2)'; c.lineWidth = 1.7 * s;
+        for (i = 1; i < 5; i++) { var sy = -21 * s + i * 8.4 * s; c.beginPath(); c.moveTo(-42 * s, sy); c.lineTo(42 * s, sy); c.stroke(); }
+        /* end battens + a soft top highlight */
+        c.fillStyle = WOOD_D; c.strokeStyle = WOOD_LN; c.lineWidth = 1.8 * s;
+        rr(c, -45 * s, -21 * s, 7 * s, 42 * s, 3 * s); c.fill(); c.stroke();
+        rr(c, 38 * s, -21 * s, 7 * s, 42 * s, 3 * s); c.fill(); c.stroke();
+        c.fillStyle = 'rgba(255,255,255,0.18)'; rr(c, -41 * s, -19 * s, 82 * s, 3.5 * s, 1.7 * s); c.fill();
+        c.restore();
+      }
+      function drawFence(c) {
+        var fx = W - fenceW;
+        c.fillStyle = 'rgba(0,0,0,0.2)'; c.fillRect(fx - 5 * S, 0, 5 * S, H);
+        c.fillStyle = '#b3814f'; c.fillRect(fx, 0, fenceW, H);
+        var ph = Math.max(14, 22 * S), i = 0, yy;
+        for (yy = 0; yy < H; yy += ph) {
+          c.fillStyle = (i % 2) ? '#c08f5c' : '#b98750';
+          c.fillRect(fx + 2 * S, yy + 1, fenceW - 2 * S, ph - 2);
+          c.fillStyle = 'rgba(0,0,0,0.09)';
+          c.fillRect(fx + 2 * S, yy + ph - 3, fenceW - 2 * S, 2);
+          i++;
+        }
+        c.fillStyle = '#8a5a31'; c.fillRect(fx, 0, 3 * S, H);
+        c.fillStyle = 'rgba(60,30,5,0.45)';
+        for (yy = ph * 0.5; yy < H; yy += ph * 2) { cir(c, fx + fenceW * 0.55, yy, 1.7 * S); c.fill(); }
+        c.save();
+        c.translate(fx + fenceW * 0.56, (HUDH + house.top) * 0.5); c.rotate(Math.PI / 2);
+        c.font = '900 ' + Math.round(Math.min(13 * S, fenceW * 0.4)) + 'px ' + FONT;
+        c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillStyle = 'rgba(70,35,8,0.6)';
+        c.fillText("NEIGHBOR'S YARD →", 0, 0);
+        c.restore();
+      }
+      /* the back of the house intrudes along the bottom (non-walkable) */
+      function paintHouse(c) {
+        var ht = house.top, hh = house.h, i;
+        c.fillStyle = 'rgba(0,0,0,0.24)'; c.fillRect(0, ht - 5 * S, W, 5 * S);       /* drop shadow on the yard */
+        var eav = Math.max(6, 9 * S);
+        c.fillStyle = '#5d5148'; c.fillRect(0, ht, W, eav);                           /* roof / gutter line */
+        c.fillStyle = '#776a5f'; c.fillRect(0, ht, W, 2.5 * S);
+        c.fillStyle = '#e3d9c0'; c.fillRect(0, ht + eav, W, hh - eav + 2);            /* siding */
+        c.strokeStyle = 'rgba(120,105,80,0.35)'; c.lineWidth = 1;
+        for (i = ht + eav + 7 * S; i < H; i += 7 * S) { c.beginPath(); c.moveTo(0, i); c.lineTo(W, i); c.stroke(); }
+        /* a window (lights up at night) */
+        c.fillStyle = '#3a3026'; rr(c, house.winX - 3 * S, house.winY - 3 * S, house.winW + 6 * S, house.winH + 6 * S, 4 * S); c.fill();
+        c.fillStyle = '#43597a'; rr(c, house.winX, house.winY, house.winW, house.winH, 3 * S); c.fill();
+        c.strokeStyle = '#fffdf2'; c.lineWidth = 2 * S; rr(c, house.winX, house.winY, house.winW, house.winH, 3 * S); c.stroke();
+        c.beginPath(); c.moveTo(house.winX + house.winW / 2, house.winY); c.lineTo(house.winX + house.winW / 2, house.winY + house.winH); c.stroke();
+        /* the back door */
+        var dw = house.doorW, dx0 = house.doorX - dw / 2, dy0 = ht + eav - 2 * S, dh = H - dy0 + 4;
+        c.fillStyle = '#3a3026'; rr(c, dx0 - 3.5 * S, dy0 - 3.5 * S, dw + 7 * S, dh, 4 * S); c.fill();
+        c.fillStyle = '#3b7ea1'; rr(c, dx0, dy0, dw, dh, 3 * S); c.fill();
+        c.strokeStyle = 'rgba(0,0,0,0.28)'; c.lineWidth = 2 * S;
+        rr(c, dx0 + 5 * S, dy0 + 5 * S, dw - 10 * S, Math.max(8 * S, hh * 0.42), 2 * S); c.stroke();
+        c.fillStyle = '#cfe7f5'; rr(c, dx0 + 7 * S, dy0 + 6 * S, dw - 14 * S, Math.max(6 * S, hh * 0.3), 2 * S); c.fill();
+        c.fillStyle = '#ffd43b'; cir(c, dx0 + dw - 6 * S, dy0 + Math.min(hh * 0.6, dh * 0.6), 2.6 * S); c.fill();
+        /* concrete stoop poking up into the yard */
+        var sw2 = dw + 32 * S, st = ht - 11 * S;
+        c.fillStyle = 'rgba(0,0,0,0.18)'; rr(c, house.doorX - sw2 / 2 - 2 * S, st + 2 * S, sw2 + 4 * S, 14 * S, 4 * S); c.fill();
+        c.fillStyle = '#bab3a5'; rr(c, house.doorX - sw2 / 2, st, sw2, 13 * S, 4 * S); c.fill();
+        c.strokeStyle = '#8d8678'; c.lineWidth = 1.6 * S; rr(c, house.doorX - sw2 / 2, st, sw2, 13 * S, 4 * S); c.stroke();
+        c.fillStyle = '#ccc5b7'; rr(c, house.doorX - sw2 / 2 + 4 * S, st + 2 * S, sw2 - 8 * S, 4.5 * S, 2 * S); c.fill();
+        /* porch light fixture (the warm glow is added at night in render) */
+        c.fillStyle = '#2f2418'; rr(c, house.lightX - 4 * S, house.lightY - 7 * S, 8 * S, 13 * S, 3 * S); c.fill();
+        c.fillStyle = '#ffeac0'; cir(c, house.lightX, house.lightY, 2.6 * S); c.fill();
+      }
+
+      /* =================== drawing =================== */
+      var JOPT = { s: 1, main: '#262626', line: '#0d0d0d', snout: '#4d4d4d', ear: '#181818', collar: '#e03131', fluffy: false };
+      var OOPT = { s: 1, main: '#f6f0e0', line: '#c4b394', snout: '#e9dcc3', ear: '#eee2c8', collar: '#3b82f6', fluffy: true };
+      function drawDog(c, d, o) {
+        var s = o.s;
+        /* v1.3: `air` lifts the sprite for the picnic-table hop; the shadow STAYS on the
+           ground and shrinks. sqx/sqy is the hop's squash-stretch (1/1 when grounded). */
+        var air = d.air || 0;
+        var shk = clamp(1 - air / (90 * Math.max(0.1, s)), 0.45, 1);
+        c.save(); c.translate(d.x, d.y);
+        c.fillStyle = 'rgba(0,0,0,0.17)'; ell(c, 1 * s, 4 * s, 21 * s * shk, 15 * s * shk); c.fill();
+        c.translate(0, -air);
+        if ((d.sqx && d.sqx !== 1) || (d.sqy && d.sqy !== 1)) c.scale(d.sqx || 1, d.sqy || 1);
+        c.rotate(d.a);
+        var bl = 18 * s, bw = 12.5 * s, i;
+        c.lineJoin = 'round'; c.lineCap = 'round'; c.lineWidth = 2.2 * s;
+        /* legs */
+        c.fillStyle = o.line;
+        for (i = 0; i < 4; i++) {
+          var fxd = (i < 2) ? 0.55 : -0.6, fy = (i % 2) ? 1 : -1;
+          var ph = d.legT + ((i === 0 || i === 3) ? 0 : Math.PI);
+          var off = d.moving ? Math.sin(ph) * 4.5 * s : 0;
+          cir(c, fxd * bl + off, fy * (bw + 1.5 * s), 3.4 * s); c.fill();
+        }
+        /* tail */
+        c.save(); c.translate(-bl + 1 * s, 0); c.rotate(Math.sin(d.tailT) * 0.85);
+        if (o.fluffy) {
+          c.fillStyle = o.main; c.strokeStyle = o.line;
+          cir(c, -9 * s, 0, 5.6 * s); c.fill(); c.stroke();
+        } else {
+          c.strokeStyle = o.main; c.lineWidth = 5 * s;
+          c.beginPath(); c.moveTo(-1 * s, 0); c.quadraticCurveTo(-8 * s, -1 * s, -14.5 * s, -4.5 * s); c.stroke();
+          c.lineWidth = 2.2 * s;
+        }
+        c.restore();
+        /* body */
+        c.strokeStyle = o.line; c.fillStyle = o.main; c.lineWidth = 2.2 * s;
+        if (o.fluffy) {
+          c.beginPath();
+          for (i = 0; i < 10; i++) {
+            var a2 = i / 10 * TAU, px = Math.cos(a2) * bl * 0.82, py = Math.sin(a2) * bw * 0.8;
+            c.moveTo(px + 8 * s, py); c.arc(px, py, 8 * s, 0, TAU);
+          }
+          c.fill(); c.stroke();
+          ell(c, 0, 0, bl, bw); c.fill();
+        } else {
+          ell(c, 0, 0, bl, bw); c.fill(); c.stroke();
+        }
+        /* collar */
+        c.strokeStyle = o.collar; c.lineWidth = 3.6 * s;
+        c.beginPath(); c.arc(9 * s, 0, bw * 0.92, -1.25, 1.25); c.stroke();
+        c.lineWidth = 2.2 * s;
+        /* head */
+        var hx = bl + 5 * s, hr = 9.5 * s;
+        var cs = 1 + (d.chompP || 0) * 0.22;
+        c.save(); c.translate(hx, 0); c.scale(cs, Math.max(0.05, cs * (1 - (d.chompP || 0) * 0.1))); c.translate(-hx, 0);
+        c.fillStyle = o.main; c.strokeStyle = o.line;
+        if (o.fluffy) {
+          cir(c, hx - 2 * s, -hr * 0.75, 5.4 * s); c.fill(); cir(c, hx - 2 * s, hr * 0.75, 5.4 * s); c.fill();
+          cir(c, hx + 1 * s, -hr * 0.4, 5.8 * s); c.fill(); cir(c, hx + 1 * s, hr * 0.4, 5.8 * s); c.fill();
+        }
+        cir(c, hx, 0, hr); c.fill(); c.stroke();
+        /* ears */
+        c.fillStyle = o.ear;
+        ell(c, hx - 2.5 * s, -hr * 0.95, 4.6 * s, 7.6 * s, -0.55); c.fill(); c.stroke();
+        ell(c, hx - 2.5 * s, hr * 0.95, 4.6 * s, 7.6 * s, 0.55); c.fill(); c.stroke();
+        /* snout */
+        c.fillStyle = o.snout; ell(c, hx + hr * 0.72, 0, hr * 0.6, hr * 0.46); c.fill(); c.stroke();
+        c.fillStyle = '#1a1a1a'; ell(c, hx + hr * 1.22, 0, 2.6 * s, 2.1 * s); c.fill();
+        /* eyes */
+        c.fillStyle = '#fff'; cir(c, hx + hr * 0.16, -hr * 0.5, 2.5 * s); c.fill(); cir(c, hx + hr * 0.16, hr * 0.5, 2.5 * s); c.fill();
+        c.fillStyle = '#111'; cir(c, hx + hr * 0.3, -hr * 0.5, 1.4 * s); c.fill(); cir(c, hx + hr * 0.3, hr * 0.5, 1.4 * s); c.fill();
+        if (d.chompP > 0.05) { c.fillStyle = '#ff7ab8'; ell(c, hx + hr * 1.05, 2.5 * s, 2.6 * s, 3.6 * s * d.chompP); c.fill(); }
+        c.restore();
+        c.restore();
+      }
+      function drawLabel(d, name) {
+        ctx.font = '700 ' + Math.round(11 * S) + 'px ' + FONT;
+        var w = ctx.measureText(name).width + 12 * S, h = 16 * S;
+        var x = d.x - w / 2, y = d.y + 24 * S;
+        ctx.fillStyle = 'rgba(255,255,255,0.82)'; rr(ctx, x, y, w, h, h / 2); ctx.fill();
+        ctx.fillStyle = '#3b3326'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(name, d.x, y + h / 2 + 0.5);
+      }
+      function mark(d, ch, col) {
+        var yy = d.y - 36 * S - Math.abs(Math.sin(gt * 8)) * 5 * S;
+        ctx.font = '900 ' + Math.round(24 * S) + 'px ' + FONT;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.lineWidth = 5 * S; ctx.strokeStyle = '#fff'; ctx.lineJoin = 'round';
+        ctx.strokeText(ch, d.x, yy);
+        ctx.fillStyle = col; ctx.fillText(ch, d.x, yy);
+      }
+      function drawPoop(h) {
+        var s = S;
+        ctx.save(); ctx.translate(h.x, h.y);
+        if (h.fade > 0) ctx.globalAlpha = Math.max(0, 1 - h.fade);
+        var pop = h.age < 0.25 ? (0.5 + 0.5 * Math.min(1, h.age / 0.25)) : 1;
+        ctx.scale(pop, pop);
+        ctx.fillStyle = 'rgba(0,0,0,0.16)'; ell(ctx, 0, 3 * s, 12 * s, 4.5 * s); ctx.fill();
+        ctx.fillStyle = '#7c4a1e'; ctx.strokeStyle = '#4a2a0e'; ctx.lineWidth = 2 * s; ctx.lineJoin = 'round';
+        ell(ctx, 0, -1 * s, 11 * s, 6 * s); ctx.fill(); ctx.stroke();
+        ell(ctx, 0.5 * s, -7 * s, 8 * s, 5 * s); ctx.fill(); ctx.stroke();
+        ell(ctx, 1 * s, -12 * s, 5 * s, 4 * s); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#8f5826'; cir(ctx, 2.5 * s, -16 * s, 2.3 * s); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.16)'; ell(ctx, -3.5 * s, -7.5 * s, 2.6 * s, 1.5 * s); ctx.fill();
+        /* stink lines */
+        ctx.strokeStyle = 'rgba(116,184,64,' + (0.45 + 0.3 * Math.sin(gt * 5 + h.seed)).toFixed(3) + ')';
+        ctx.lineWidth = 1.9 * s; ctx.lineCap = 'round';
+        for (var k = 0; k < 2; k++) {
+          var bx = (k ? 6 : -6) * s, ph = gt * 3.4 + h.seed + k * 2.2;
+          ctx.beginPath();
+          for (var j = 0; j <= 4; j++) {
+            var yy = -17 * s - j * 4.5 * s, xx = bx + Math.sin(ph + j * 1.5) * 3 * s;
+            if (j) ctx.lineTo(xx, yy); else ctx.moveTo(xx, yy);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      function drawPlum(h) {
+        ctx.save();
+        if (h.fade > 0) ctx.globalAlpha = Math.max(0, 1 - h.fade);
+        var s = S, z = h.z || 0;
+        var sh = clamp(1 - z / (170 * S), 0.2, 1);
+        ctx.fillStyle = 'rgba(0,0,0,' + (0.2 * sh).toFixed(3) + ')';
+        ell(ctx, h.x, h.y + 2.5 * s, (5 * s + 5 * s * sh), (2.2 * s + 2.2 * s * sh)); ctx.fill();
+        var py = h.y - z;
+        var sq = (h.state === 'landed' && h.age < 0.18) ? (1 + 0.25 * (1 - h.age / 0.18)) : 1;
+        ctx.save(); ctx.translate(h.x, py); ctx.scale(sq, 1 / sq);
+        ctx.fillStyle = '#8338a8'; ctx.strokeStyle = '#4a1457'; ctx.lineWidth = 2 * s;
+        cir(ctx, 0, 0, 8.2 * s); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = 'rgba(40,5,55,0.35)'; ctx.lineWidth = 1.4 * s;
+        ctx.beginPath(); ctx.arc(2.5 * s, 0, 5.6 * s, -1.15, 1.15); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.5)'; ell(ctx, -3 * s, -3.2 * s, 2.6 * s, 1.8 * s, -0.6); ctx.fill();
+        ctx.strokeStyle = '#5b3a1a'; ctx.lineWidth = 2 * s; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(0, -8 * s); ctx.quadraticCurveTo(1 * s, -12 * s, 4 * s, -13.5 * s); ctx.stroke();
+        ctx.fillStyle = '#41a04a'; ell(ctx, 5.5 * s, -13 * s, 3.2 * s, 1.7 * s, 0.45); ctx.fill();
+        ctx.restore();
+        ctx.restore();
+      }
+      function drawTargetRing() {
+        var h = junie.target;
+        if (!h || h.dead || state !== 'play') return;
+        var d = dist(junie, h);
+        var urg = clamp(1 - d / (320 * S), 0, 1);
+        var r = (46 - 20 * urg) * S * (1 + 0.07 * Math.sin(gt * 11));
+        ctx.save();
+        ctx.strokeStyle = 'rgba(235,50,40,' + (0.45 + 0.45 * urg).toFixed(3) + ')';
+        ctx.lineWidth = (3 + 2 * urg) * S;
+        ctx.setLineDash([7 * S, 5 * S]); ctx.lineDashOffset = -gt * 30 * S;
+        cir(ctx, h.x, h.y - (h.z || 0) * 0, r); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+      function drawCanopy() {
+        var ox = Math.sin(gt * 0.55) * 2.5 * S, i, b;
+        ctx.save();
+        ctx.globalAlpha = 0.94;
+        ctx.fillStyle = '#1f5f2e';
+        for (i = 0; i < tree.blobs.length; i++) { b = tree.blobs[i]; cir(ctx, tree.x + b.dx + ox, tree.y + b.dy, b.r * 1.07); ctx.fill(); }
+        ctx.fillStyle = '#2e8540';
+        for (i = 0; i < tree.blobs.length; i++) { b = tree.blobs[i]; cir(ctx, tree.x + b.dx + ox, tree.y + b.dy - 2 * S, b.r); ctx.fill(); }
+        ctx.fillStyle = '#3d9b50';
+        for (i = 0; i < tree.blobs.length; i++) { b = tree.blobs[i]; cir(ctx, tree.x + b.dx * 0.8 + ox, tree.y + b.dy * 0.8 - b.r * 0.22, b.r * 0.55); ctx.fill(); }
+        for (i = 0; i < tree.plums.length; i++) {
+          var p = tree.plums[i];
+          ctx.fillStyle = '#7b2d8b'; cir(ctx, tree.x + p.dx + ox, tree.y + p.dy, 4.2 * S); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.45)'; cir(ctx, tree.x + p.dx + ox - 1.3 * S, tree.y + p.dy - 1.3 * S, 1.2 * S); ctx.fill();
+        }
+        ctx.restore();
+      }
+      function drawBubble(b) {
+        var p = b.t / b.dur;
+        var sc = p < 0.14 ? easeOutBack(p / 0.14) : (p > 0.85 ? Math.max(0, 1 - (p - 0.85) / 0.15) : 1);
+        if (sc <= 0) return;
+        var wob = Math.sin(gt * 13 + b.seed) * 0.05 * (1 - p * 0.6);
+        var bx = W - fenceW + 4 * S;
+        ctx.save(); ctx.translate(bx, b.y);
+        ctx.rotate(wob * 0.4); ctx.scale(sc * (1 + wob), sc * (1 - wob));
+        var fs = Math.round(Math.min(20 * S, (W * 0.62) / Math.max(6, b.text.length) * 1.6));
+        ctx.font = '900 ' + fs + 'px ' + FONT;
+        var tw = ctx.measureText(b.text).width;
+        var bw = tw + 26 * S, bh = fs * 2.1;
+        ctx.fillStyle = '#fff'; ctx.strokeStyle = '#26201a'; ctx.lineWidth = 3 * S; ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(2 * S, 0); ctx.lineTo(-14 * S, -9 * S); ctx.lineTo(-14 * S, 9 * S); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        rr(ctx, -12 * S - bw, -bh / 2, bw, bh, Math.min(16 * S, bh / 2));
+        ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-14 * S, -7 * S); ctx.lineTo(2 * S, 0); ctx.lineTo(-14 * S, 7 * S);
+        ctx.fillStyle = '#fff'; ctx.fill();
+        ctx.fillStyle = b.clank ? '#5c5f66' : '#d6336c';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(b.text, -12 * S - bw / 2, 1);
+        ctx.restore();
+      }
+      function easeOutBack(x) { var c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); }
+      /* v1.3 — Ollie's "I'M AM GUARDING THE HOUSE" bubble, anchored above him */
+      function drawOllieBubble() {
+        var b = ollieBubble;
+        if (!b || ollie.hidden) return;
+        var p = b.t / b.dur;
+        var sc = p < 0.14 ? easeOutBack(p / 0.14) : (p > 0.86 ? Math.max(0, 1 - (p - 0.86) / 0.14) : 1);
+        if (sc <= 0) return;
+        var ax = ollie.x, ay = ollie.y - (ollie.air || 0) - 28 * S;
+        ctx.save(); ctx.translate(ax, ay); ctx.scale(sc, sc);
+        var fs = Math.round(clamp((W * 0.74) / Math.max(8, b.text.length) * 1.55, 9, 17 * S));
+        ctx.font = '900 ' + fs + 'px ' + FONT;
+        var tw = ctx.measureText(b.text).width, bw = tw + 24 * S, bh = fs * 2.15;
+        var by = -bh - 14 * S;
+        var bx0 = clamp(-bw / 2, -(ax - 8), W - ax - bw - 8);
+        ctx.fillStyle = '#fff'; ctx.strokeStyle = '#26201a'; ctx.lineWidth = 3 * S; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(0, -2 * S); ctx.lineTo(-8 * S, by + bh - 1); ctx.lineTo(9 * S, by + bh - 1); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        rr(ctx, bx0, by, bw, bh, Math.min(15 * S, bh / 2)); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-8 * S, by + bh - 3 * S); ctx.lineTo(0, -2 * S); ctx.lineTo(9 * S, by + bh - 3 * S);
+        ctx.fillStyle = '#fff'; ctx.fill();
+        ctx.fillStyle = '#1864ab'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(b.text, bx0 + bw / 2, by + bh / 2 + 1);
+        ctx.restore();
+      }
+      function drawParts() {
+        for (var i = 0; i < P_MAX; i++) {
+          var p = parts[i]; if (!p.on) continue;
+          var k = p.t / p.life, al = 1 - k;
+          if (p.type === 1) {
+            ctx.save(); ctx.globalAlpha = al; ctx.strokeStyle = p.c; ctx.lineWidth = 2 * S; ctx.lineCap = 'round';
+            var r2 = p.r * (1 + k * 2);
+            ctx.translate(p.x, p.y); ctx.rotate(k * 3 + i);
+            ctx.beginPath(); ctx.moveTo(-r2, 0); ctx.lineTo(r2, 0); ctx.moveTo(0, -r2); ctx.lineTo(0, r2); ctx.stroke();
+            ctx.restore();
+          } else if (p.type === 2) {
+            ctx.globalAlpha = al * 0.85; ctx.fillStyle = p.c;
+            cir(ctx, p.x + Math.sin(p.t * 9 + i) * 4 * S, p.y, p.r * (1 + k * 1.3)); ctx.fill();
+            ctx.globalAlpha = 1;
+          } else {
+            ctx.globalAlpha = al * 0.9; ctx.fillStyle = p.c;
+            cir(ctx, p.x, p.y, p.r * (1 + k * 1.5)); ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+        }
+      }
+      function drawFloaters() {
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        for (var i = 0; i < floaters.length; i++) {
+          var f = floaters[i], k = f.t / f.life;
+          var sc = k < 0.15 ? (k / 0.15) : 1;
+          ctx.save();
+          ctx.globalAlpha = 1 - Math.max(0, (k - 0.55) / 0.45);
+          ctx.translate(f.x, f.y - k * 34 * S); ctx.scale(sc, sc);
+          ctx.font = '900 ' + Math.round(f.size * S) + 'px ' + FONT;
+          ctx.lineWidth = 4 * S; ctx.strokeStyle = 'rgba(40,30,20,0.85)'; ctx.lineJoin = 'round';
+          ctx.strokeText(f.text, 0, 0);
+          ctx.fillStyle = f.color; ctx.fillText(f.text, 0, 0);
+          ctx.restore();
+        }
+      }
+      function render() {
+        ctx.clearRect(0, 0, W, H);
+        ctx.save();
+        if (shakeT > 0) ctx.translate((Math.random() - 0.5) * 2 * shakeM, (Math.random() - 0.5) * 2 * shakeM);
+        ctx.drawImage(bg, 0, 0, W, H);
+        /* hazards */
+        var i, h;
+        for (i = 0; i < hazards.length; i++) {
+          h = hazards[i]; if (h.dead) continue;
+          if (h.type === 'poop') drawPoop(h); else drawPlum(h);
+        }
+        drawTargetRing();
+        /* dogs (y-sorted) */
+        var first = ollie, second = junie;
+        if (junie.y < ollie.y) { first = junie; second = ollie; }
+        drawOneDog(first); drawOneDog(second);
+        if (!ollie.hidden && !ollie.exit) drawLabel(ollie, 'Ollie');
+        if (!junie.hidden && !junie.exit) drawLabel(junie, 'Junie');
+        if (ollie.squat > 0 && !ollie.hidden) {
+          ctx.font = '900 ' + Math.round(13 * S) + 'px ' + FONT;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          var by = ollie.y - 36 * S - Math.abs(Math.sin(gt * 12)) * 4 * S;
+          ctx.lineWidth = 4 * S; ctx.strokeStyle = '#fff';
+          ctx.strokeText('💩 incoming!', ollie.x, by);
+          ctx.fillStyle = '#9c5a1d'; ctx.fillText('💩 incoming!', ollie.x, by);
+        }
+        if (state === 'play') {
+          if (junie.chomp > 0) mark(junie, '😫', '#74b816');
+          else if (junie.distract > 0) mark(junie, '?', '#1c7ed6');
+          else if (junie.zoom > 0) mark(junie, '💨', '#fff');
+          else if (junie.target) mark(junie, '!', '#e8590c');
+        }
+        drawCanopy();
+        /* day -> night color grade goes UNDER the readable stuff (text, sparkles) */
+        drawNight();
+        drawParts();
+        for (i = 0; i < bubbles.length; i++) drawBubble(bubbles[i]);
+        drawOllieBubble();
+        drawFloaters();
+        drawHouseBubble();
+        if (state === 'dawn') drawDawn();
+        drawSkipHint();
+        ctx.restore();
+      }
+      function drawOneDog(d) {
+        if (d.hidden) return;
+        var k = d.exit > 0 ? clamp(d.exit / 0.42, 0, 1) : 0;
+        if (k > 0) { ctx.save(); ctx.globalAlpha = Math.max(0, 1 - k * k); }
+        if (d === ollie) {
+          var sav = ollie.a;
+          if (ollie.squat > 0) ollie.a += Math.sin(gt * 28) * 0.14;
+          OOPT.s = S * 0.98 * (1 - k * 0.55); drawDog(ctx, ollie, OOPT);
+          ollie.a = sav;
+        } else {
+          JOPT.s = S * 1.04 * (1 - k * 0.55); drawDog(ctx, junie, JOPT);
+        }
+        if (k > 0) ctx.restore();
+      }
+      /* ===== night / dusk overlays (v1.2) ===== */
+      function drawNight() {
+        var k = nightK;
+        if (k <= 0.004) return;
+        var i;
+        /* golden hour first, then a deep blue */
+        var warm = Math.sin(Math.min(1, k) * Math.PI);
+        if (warm > 0.01) { ctx.fillStyle = 'rgba(255,148,38,' + (0.3 * warm).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }
+        ctx.fillStyle = 'rgba(9,13,44,' + (0.72 * k * k).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H);
+        /* stars + a little moon */
+        if (k > 0.45) {
+          var sa = (k - 0.45) / 0.55;
+          for (i = 0; i < stars.length; i++) {
+            var st = stars[i];
+            ctx.globalAlpha = sa * (0.5 + 0.5 * Math.sin(gt * 2.1 + st.p));
+            ctx.fillStyle = '#fff8d8'; cir(ctx, st.x, st.y, st.r); ctx.fill();
+          }
+          ctx.globalAlpha = sa;
+          ctx.fillStyle = '#fff3c4'; cir(ctx, W * 0.16, yard.y + 34 * S, 13 * S); ctx.fill();
+          ctx.fillStyle = 'rgba(9,13,44,' + (0.55 + 0.35 * k).toFixed(3) + ')'; cir(ctx, W * 0.16 - 6 * S, yard.y + 30 * S, 11 * S); ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+        /* porch light comes ON */
+        if (k > 0.22) {
+          var la = Math.min(1, (k - 0.22) / 0.3);
+          ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          var g = ctx.createRadialGradient(house.lightX, house.lightY, 2, house.lightX, house.lightY, 115 * S);
+          g.addColorStop(0, 'rgba(255,206,105,' + (0.8 * la).toFixed(3) + ')');
+          g.addColorStop(0.25, 'rgba(255,170,60,' + (0.3 * la).toFixed(3) + ')');
+          g.addColorStop(1, 'rgba(255,150,40,0)');
+          ctx.fillStyle = g; ctx.fillRect(house.lightX - 115 * S, house.lightY - 115 * S, 230 * S, 230 * S);
+          ctx.restore();
+          ctx.fillStyle = 'rgba(255,240,180,' + la.toFixed(3) + ')'; cir(ctx, house.lightX, house.lightY, 3.4 * S); ctx.fill();
+        }
+        /* one window lights up */
+        if (k > 0.55) {
+          var wa = Math.min(1, (k - 0.55) / 0.3);
+          ctx.fillStyle = 'rgba(255,214,110,' + (0.88 * wa).toFixed(3) + ')';
+          rr(ctx, house.winX, house.winY, house.winW, house.winH, 3 * S); ctx.fill();
+          ctx.strokeStyle = 'rgba(70,45,20,0.7)'; ctx.lineWidth = 2 * S;
+          ctx.beginPath(); ctx.moveTo(house.winX + house.winW / 2, house.winY); ctx.lineTo(house.winX + house.winW / 2, house.winY + house.winH); ctx.stroke();
+        }
+        /* the doorway glows once everyone is inside */
+        if (doorGlow > 0.01) {
+          ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          var g2 = ctx.createRadialGradient(door.x, house.top + 6 * S, 2, door.x, house.top + 6 * S, 80 * S);
+          g2.addColorStop(0, 'rgba(255,224,130,' + (0.55 * doorGlow).toFixed(3) + ')');
+          g2.addColorStop(1, 'rgba(255,180,60,0)');
+          ctx.fillStyle = g2; ctx.fillRect(door.x - 80 * S, house.top - 74 * S, 160 * S, 160 * S);
+          ctx.restore();
+        }
+        if (doorPulse > 0.01) {
+          ctx.strokeStyle = 'rgba(255,236,170,' + (0.7 * doorPulse).toFixed(3) + ')';
+          ctx.lineWidth = 3 * S;
+          cir(ctx, door.x, door.y, (1 - doorPulse) * 54 * S + 10 * S); ctx.stroke();
+        }
+      }
+      function drawDawn() {
+        var dk = clamp(dawnT / 1.55, 0, 1), a = Math.sin(dk * Math.PI);
+        ctx.fillStyle = 'rgba(255,228,150,' + (a * 0.42).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H);
+        var bx = -W * 0.4 + dk * W * 1.8;
+        var g = ctx.createLinearGradient(bx - W * 0.35, 0, bx + W * 0.35, 0);
+        g.addColorStop(0, 'rgba(255,255,255,0)');
+        g.addColorStop(0.5, 'rgba(255,250,220,' + (a * 0.55).toFixed(3) + ')');
+        g.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      }
+      /* the "JUNIE! OLLIE! BEDTIME!" speech bubble popping out of the back door */
+      function drawHouseBubble() {
+        var b = houseBubble; if (!b) return;
+        var p = b.t / b.dur;
+        var sc = p < 0.12 ? easeOutBack(p / 0.12) : (p > 0.88 ? Math.max(0, 1 - (p - 0.88) / 0.12) : 1);
+        if (sc <= 0) return;
+        var ax = door.x, ay = house.top + 5 * S;
+        ctx.save(); ctx.translate(ax, ay); ctx.scale(sc, sc);
+        var fs = Math.round(Math.min(20 * S, (W * 0.8) / Math.max(8, b.text.length) * 1.55));
+        ctx.font = '900 ' + fs + 'px ' + FONT;
+        var tw = ctx.measureText(b.text).width, bw = tw + 28 * S, bh = fs * 2.2;
+        var by = -bh - 28 * S;
+        var bx0 = clamp(-bw / 2, -(ax - 8), W - ax - bw - 8);
+        ctx.fillStyle = '#fff'; ctx.strokeStyle = '#26201a'; ctx.lineWidth = 3 * S; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(0, -1 * S); ctx.lineTo(-10 * S, by + bh - 1); ctx.lineTo(12 * S, by + bh - 1); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        rr(ctx, bx0, by, bw, bh, Math.min(16 * S, bh / 2)); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-10 * S, by + bh - 3 * S); ctx.lineTo(0, -1 * S); ctx.lineTo(12 * S, by + bh - 3 * S);
+        ctx.fillStyle = '#fff'; ctx.fill();
+        ctx.fillStyle = '#c92a2a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(b.text, bx0 + bw / 2, by + bh / 2 + 1);
+        ctx.restore();
+      }
+      function drawSkipHint() {
+        if (state !== 'dusk' || duskT < 1.5) return;
+        var a = Math.min(1, (duskT - 1.5) / 0.4) * (0.72 + 0.28 * Math.sin(gt * 5));
+        var ty = HUDH + 30 * S;
+        ctx.save(); ctx.globalAlpha = a;
+        ctx.font = '900 ' + Math.round(15 * S) + 'px ' + FONT;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+        ctx.lineWidth = 5 * S; ctx.strokeStyle = 'rgba(18,14,30,0.9)';
+        ctx.strokeText('TAP TO SKIP ▶', W / 2, ty);
+        ctx.fillStyle = '#ffe066'; ctx.fillText('TAP TO SKIP ▶', W / 2, ty);
+        ctx.restore();
+      }
+      /* title-card Junie */
+      var tdog = mkDog(0, 0); tdog.moving = true;
+      var TOPT = { s: 1, main: '#262626', line: '#0d0d0d', snout: '#4d4d4d', ear: '#181818', collar: '#e03131', fluffy: false };
+      function renderTitleDog() {
+        var w = tcv.width, hh = tcv.height;
+        tctx.setTransform(1, 0, 0, 1, 0, 0);
+        tctx.clearRect(0, 0, w, hh);
+        var bob = Math.sin(gt * 3.2) * hh * 0.02;
+        tctx.textAlign = 'center'; tctx.textBaseline = 'middle';
+        tctx.font = Math.round(hh * 0.3) + 'px ' + FONT;
+        tctx.fillText('💩', w * 0.87, hh * 0.6 + bob * 0.6);
+        tdog.x = w * 0.42; tdog.y = hh * 0.55; tdog.a = -0.1 + Math.sin(gt * 0.8) * 0.05;
+        tdog.tailT = gt * 9; tdog.legT = gt * 9;
+        TOPT.s = w / 88;
+        drawDog(tctx, tdog, TOPT);
+        tctx.font = '900 ' + Math.round(hh * 0.26) + 'px ' + FONT;
+        var yy = hh * 0.16 - Math.abs(Math.sin(gt * 5)) * hh * 0.05;
+        tctx.lineWidth = hh * 0.05; tctx.strokeStyle = '#fff'; tctx.lineJoin = 'round';
+        tctx.strokeText('!', w * 0.42, yy);
+        tctx.fillStyle = '#e8590c'; tctx.fillText('!', w * 0.42, yy);
+      }
+
+      /* =================== main loop =================== */
+      function frame(ts) {
+        if (destroyed) return;
+        if (!last) last = ts;
+        var dt = Math.min(0.05, (ts - last) / 1000);
+        last = ts;
+        if (!document.hidden) {
+          update(dt);
+          render();
+          if (state === 'title') renderTitleDog();
+        }
+        rafId = requestAnimationFrame(frame);
+      }
+
+      /* =================== input =================== */
+      function getXY(e) {
+        var r = cv.getBoundingClientRect();
+        return { x: e.clientX - r.left, y: e.clientY - r.top };
+      }
+      on(cv, 'pointerdown', function (e) {
+        e.preventDefault();
+        initAudio();
+        if (state === 'dusk') { if (duskT > 0.7) skipNight(); return; }   /* TAP TO SKIP ▶ */
+        var p = getXY(e);
+        onTap(p.x, p.y);
+      }, { passive: false });
+      on($('startbtn'), 'pointerdown', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        initAudio(); startGame();
+      });
+      on($('title'), 'pointerdown', function (e) {
+        e.preventDefault();
+        initAudio(); startGame();
+      });
+      on($('again'), 'pointerdown', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        initAudio(); startGame();
+      });
+      on($('nextday'), 'pointerdown', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        initAudio(); startNextDay();
+      });
+      on($('menubtn'), 'pointerdown', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        api.audio.blip(); api.exit();
+      });
+      on($('mute'), 'pointerdown', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        initAudio();
+        api.audio.toggle();
+        if (!api.audio.muted) api.audio.blip(); /* audible self-test on unmute */
+      });
+      $('mute').textContent = api.audio.muted ? '🔇' : '🔊';
+
+      on(root, 'touchmove', function (e) { e.preventDefault(); }, { passive: false });
+      on(cv, 'contextmenu', function (e) { e.preventDefault(); });
+      on(document, 'visibilitychange', function () {
+        if (!document.hidden) last = 0;
+        /* iOS returns as 'suspended' OR 'interrupted' — both !== 'running' */
+        if (AC && !document.hidden && AC.state !== 'running') {
+          try { var p = AC.resume(); if (p && p.catch) p.catch(function () {}); } catch (err) {}
+        }
+      });
+      on(window, 'resize', resize);
+      on(window, 'orientationchange', resize);
+      if (window.visualViewport) on(window.visualViewport, 'resize', resize);
+
+      /* =================== boot =================== */
+      updateHUD();
+      resize();
+      junie.x = yard.x + yard.w * 0.68; junie.y = yard.y + yard.h * 0.42; junie.wp = randPoint(junie);
+      ollie.x = yard.x + yard.w * 0.38; ollie.y = yard.y + yard.h * 0.74; ollie.wp = randPoint(ollie);
+      initAudio();
+      window.__BG_DEBUG.rafLoops++;
+      rafId = requestAnimationFrame(frame);
+
+      var DBGAPI = {
+        getState: function () { return state; },
+        getScore: function () { return score; },
+        getLives: function () { return lives; },
+        getDay: function () { return dayN; },
+        getDiff: function () { return { day: dayN, dayLen: DLEN, spawnInterval: D.ollieInt, plumInterval: D.plumInt, chaseSpeed: D.chase, lockOn: D.lockOn, maxHaz: D.maxHaz }; },
+        hazardCount: function () { return hazards.length; },
+        hazardAt: function (i) { var h = hazards[i]; return h ? { x: h.x, y: h.y - (h.z || 0), t: h.type, s: h.state } : null; },
+        grunt: doGrunt,
+        poop: function (x, y) { spawnPoop(x, y); },
+        start: startGame,
+        endDay: function () { if (state === 'play' && lives > 0) dayT = DLEN; },
+        skipNight: skipNight,
+        nextDay: startNextDay,
+        /* v1.3 pathing / gag hooks (debug-only) */
+        placeOllie: function (x, y) {
+          ollie.x = x; ollie.y = y; ollie._lx = x; ollie._ly = y;
+          ollie.wp = null; ollie.pause = 0; ollie.squat = 0; ollie.guard = null;
+          ollie.air = 0; ollie.sqx = 1; ollie.sqy = 1;
+        },
+        triggerGuard: function () { poopSince = true; guardNext = 0.001; },
+        boof: function () { sBoof(); },
+        obstacles: function () { return JSON.parse(JSON.stringify(obstacles)); }
+      };
+      window.__jpp = DBGAPI;
+      /* test hooks (see verify-day.js / verify-pathing.js):
+         live tuning + dog telemetry on __BG_DEBUG.jpp, plus a day fast-forward,
+         a worst-case Ollie placement, and a guard-gag trigger. */
+      pubDebug();
+      window.__BG_DEBUG.jppEndDay = DBGAPI.endDay;
+      window.__BG_DEBUG.jppPlaceOllie = DBGAPI.placeOllie;
+      window.__BG_DEBUG.jppTriggerGuard = DBGAPI.triggerGuard;
+
+      /* =================== teardown =================== */
+      function destroy() {
+        if (destroyed) return;
+        destroyed = true;
+        cancelAnimationFrame(rafId);
+        window.__BG_DEBUG.rafLoops--;
+        for (var i = 0; i < L.length; i++) {
+          try { L[i][0].removeEventListener(L[i][1], L[i][2], L[i][3]); } catch (e) {}
+        }
+        L.length = 0;
+        if (master) { try { master.disconnect(); } catch (e) {} }
+        master = null; NB = null; AC = null;
+        hazards.length = 0; floaters.length = 0; bubbles.length = 0;
+        if (window.__jpp === DBGAPI) { try { delete window.__jpp; } catch (e) { window.__jpp = void 0; } }
+        try {
+          delete window.__BG_DEBUG.jpp; delete window.__BG_DEBUG.jppEndDay;
+          delete window.__BG_DEBUG.jppPlaceOllie; delete window.__BG_DEBUG.jppTriggerGuard;
+        } catch (e2) {
+          window.__BG_DEBUG.jpp = void 0; window.__BG_DEBUG.jppEndDay = void 0;
+          window.__BG_DEBUG.jppPlaceOllie = void 0; window.__BG_DEBUG.jppTriggerGuard = void 0;
+        }
+        root.style.removeProperty('--hudh');
+        root.classList.remove('jpp');
+        root.innerHTML = '';
+      }
+
+      return { destroy: destroy };
+    }
+  });
+})();
+
+
+/* ##########################################################################################
+   LOCKED "COMING SOON" SLOTS
+   ########################################################################################## */
+(function () {
+  var U = BusGames.util, cir = U.cir, SFONT = U.FONT;
+  function lockedThumb(seed, glyph) {
+    return function (c, w, h, t) {
+      c.fillStyle = '#161b23'; c.fillRect(0, 0, w, h);
+      c.save(); c.globalAlpha = 0.1; c.strokeStyle = '#fff'; c.lineWidth = 6;
+      for (var x = -h; x < w + h; x += 17) { c.beginPath(); c.moveTo(x, h + 4); c.lineTo(x + h + 8, -4); c.stroke(); }
+      c.restore();
+      var p = 1 + Math.sin(t * 2.1 + seed * 2.4) * 0.07;
+      c.save(); c.translate(w / 2, h / 2); c.scale(p, p);
+      c.font = '900 ' + Math.round(h * 0.46) + 'px ' + SFONT;
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillStyle = 'rgba(255,255,255,0.16)';
+      c.fillText(glyph, 0, 2);
+      c.restore();
+    };
+  }
+  BusGames.register({
+    id: 'slot-2', locked: true,
+    title: '???',
+    blurb: 'Next bus ride',
+    sub: '🔒 Still in the shop',
+    drawThumb: lockedThumb(1, '?')
+  });
+  BusGames.register({
+    id: 'slot-3', locked: true,
+    title: 'Your idea here',
+    blurb: 'Got an idea? Tell Claude on the way to work.',
+    sub: '🔒 Coming soon',
+    drawThumb: lockedThumb(2, '✦')
+  });
+})();
+
+/* ================================ GO ================================ */
+BusGames.init();
+</script>
