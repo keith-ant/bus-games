@@ -11,7 +11,8 @@ Rules for working in this repo. Keep them.
 ## Adding a game
 - Add a game ONLY via another `BusGames.register({ id, title, blurb, badge, bestKey,
   drawThumb, mount })` block, placed ABOVE the final `BusGames.init()` call.
-- Scope all of the game's CSS under ONE unique class (game #1 uses `.jpp`).
+- Scope all of the game's CSS under ONE unique class (game #1 uses `.jpp`,
+  game #2 "Snapshot Jigsaw" uses `.snj`).
 - Never modify another game's code. Never touch the menu DOM directly — the shell
   owns it.
 - `mount(root, api)` must return `{ destroy() }` that cancels its rAF loop, removes
@@ -28,6 +29,34 @@ Rules for working in this repo. Keep them.
   activation-bearing gestures: `touchend`, `pointerup`, `click`.
 - Schedule sounds relative to `ctx.currentTime` at call time, after the ctx is running.
 
+## ⚠️ Photos / privacy (game #2 — do not regress)
+- **Photos NEVER leave the device.** This file must contain ZERO network code — no
+  `fetch`, no `XMLHttpRequest`, no `sendBeacon`, no websockets, no remote URLs.
+  `verify-jigsaw.js` asserts the source has none of those primitives.
+- Picked photos go: `<input type=file accept="image/*" multiple>` (created inside the
+  game root) → `createImageBitmap(file, {imageOrientation:'from-image'})` with an
+  `<img>` + `URL.createObjectURL` fallback (always revoke the URL) → downscale so the
+  long edge ≤ 1280 → re-encode to JPEG through a canvas (this strips ALL metadata,
+  including GPS) → IndexedDB db **`busgames-snap`**, store `photos`.
+- Every IndexedDB call must be wrapped: on any failure/block/timeout, fall back to an
+  in-memory array for the session and TELL the user it didn't persist. A storage
+  failure may never throw to the page or stop a round from starting.
+- Always keep a one-tap "Remove all my photos" that clears that store.
+- Never put a filename or any user string into `innerHTML` — `textContent` only.
+
+## ⚠️ Motion permission (game #2 — do not regress)
+- `DeviceMotionEvent.requestPermission()` / `DeviceOrientationEvent.requestPermission()`
+  (iOS 13+) MUST be called synchronously inside the user's tap on the
+  "Enable Tilt & Shake" pill — never on load, never outside a gesture.
+- A "granted" that delivers no devicemotion event with non-null
+  `accelerationIncludingGravity` within 1500 ms must be surfaced as
+  **"Motion is blocked inside this page's frame"** (the claude.ai artifact iframe has
+  no `allow="accelerometer; gyroscope"`, so this is the expected result there).
+  Never leave a dead feature with no explanation; the 🔀 Shuffle button is the
+  always-available fallback and the game must be 100% playable with zero sensors.
+- Attach the `devicemotion` listener only while the game is mounted (and only after
+  the player enables it); remove it in `destroy()`.
+
 ## Yard / dog AI
 - Obstacles must stay CONVEX. Always go through the existing helpers —
   `buildObstacles()` (which auto-merges any concave pocket into one capsule),
@@ -39,7 +68,7 @@ Rules for working in this repo. Keep them.
   play surfaces; pause on `visibilitychange`; tap targets at least 44px.
 
 ## Before you say anything is done
-- Run ALL FOUR scripts in `tests/` and they must ALL pass with 0 page errors:
+- Run ALL FIVE scripts in `tests/` and they must ALL pass with 0 page errors:
   `cd tests && PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers npm test`
   (see `tests/README.md`).
 - When you add a mechanic, add or extend a test for it.

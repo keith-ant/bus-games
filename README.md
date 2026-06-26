@@ -21,6 +21,28 @@ and you tap to scoop them first. 3 lives; days are levels, each ending with a
 neighbor grunts through workouts over the right fence (it distracts Junie), and Ollie
 occasionally hops onto the picnic table to announce "I'M AM GUARDING THE HOUSE".
 
+### 2. Snapshot Jigsaw
+
+A real interlocking jigsaw cut from **your own photos** (scoped CSS class `.snj`).
+Tap "📷 Choose photos" to open the native picker (on iOS that's the Photos sheet —
+open your ❤️ Favorites album and multi-select); each round picks a random one. Or play
+the built-in fallback: Junie & Ollie sitting in the paver yard under the plum tree,
+drawn in pure canvas. Easy 3×4 · Medium 4×6 · Hard 6×8, with real bezier tongue-and-blub
+edges, drag-to-snap, a 12% ghost guide, and a confetti bloom on the last piece.
+
+**Privacy:** photos never leave the device. Zero network code; each photo is decoded,
+downscaled (long edge ≤ 1280) and re-encoded through a canvas (which strips all EXIF /
+GPS metadata) and stored only in this browser's IndexedDB (`busgames-snap`). One tap on
+"Remove all my photos" wipes it. If storage is blocked or partitioned (private mode,
+sandboxed iframes), it falls back to in-memory for the session and says so.
+
+**Motion:** "📱 Enable Tilt & Shake" requests `DeviceMotionEvent.requestPermission()`
+(iOS 13+) inside the tap. With tilt on, loose pieces slide like a tray; a shake
+scrambles them. The pill honestly reports `unsupported`, `denied`, and
+`blocked-by-frame` (a "granted" with no real events within 1.5 s — what happens inside
+a cross-origin iframe without `allow="accelerometer; gyroscope"`). Without sensors the
+🔀 Shuffle button does the same scramble and the game is 100% playable.
+
 ## How to add a game
 
 Everything lives in `index.html`. The authoritative steps, from the
@@ -65,9 +87,36 @@ See [`tests/README.md`](tests/README.md). The one-liner:
 cd tests && PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers npm test
 ```
 
-All four scripts must finish with 0 page errors.
+All five scripts must finish with 0 page errors.
 
 ## Changelog
+
+### v1.4 — 2026-06-26 — Snapshot Jigsaw
+- **Game #2: Snapshot Jigsaw.** A real mobile jigsaw cut from the player's own photos
+  (or the built-in Junie & Ollie picture). Each interior edge is a randomized classic
+  tongue/blub of 3 cubic beziers; every piece is clipped + bevelled + outlined into its
+  OWN offscreen canvas exactly once at cut time (a baked soft shadow too), so the rAF
+  loop only ever `drawImage()`s — no per-frame clipping, no `shadowBlur`.
+- Photos: native `<input type="file" accept="image/*" multiple>` picker → decode with
+  `createImageBitmap({imageOrientation:'from-image'})` (EXIF honoured, `<img>` fallback)
+  → downscale to ≤ 1280px → JPEG → IndexedDB `busgames-snap`. **Nothing is ever
+  uploaded** (the page has zero network code) and the re-encode strips all metadata.
+  "Remove all my photos" clears the store. Blocked/ephemeral storage degrades to
+  in-memory for the session, with an honest message — it can never break the game.
+- Tilt & shake: `DeviceMotionEvent.requestPermission()` from the user gesture, a
+  low-passed gravity vector (with `screen.orientation` mapping) driving a damped,
+  wall-bouncing, softly-separating piece sim, and a high-passed shake detector that
+  scrambles. The pill distinguishes unsupported / denied / **blocked-by-frame**
+  (granted but no events — the cross-origin-iframe case), and the 🔀 Shuffle button is
+  the sensorless fallback.
+- The first "coming soon" slot became the real card; exactly one locked slot remains.
+- New `verify-jigsaw.js` (47 checks): the card, the privacy stance (zero network
+  primitives in the source), the file input + a real `setInputFiles` photo round, a
+  real pointer drag that snaps and locks, win + best-time persistence, no rAF leaks
+  over 5 launch/exit cycles, synthetic devicemotion tilt + shake, and a 48-piece
+  + physics perf gate (no frame > 80 ms).
+- Existing tests: the locked-card count in `verify-bus-games.js` follows the menu
+  (2 → 1) and the version assertion in `verify-pathing.js` accepts v1.3+.
 
 ### v1.3 — 2026-06-26
 - Fixed Ollie getting trapped between the two chairs: obstacles are now circles or

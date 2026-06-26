@@ -171,14 +171,15 @@ function check(name, ok, detail) {
   await page.waitForFunction(() => /^(wander|squat)$/.test(window.__BG_DEBUG.jpp.ollieState), null, { timeout: 9000 });
   check('Ollie hops back down and resumes wandering', true);
 
-  // the source carries the exact phrase + the boof bark + a v1.3 stamp
+  // the source carries the exact phrase + the boof bark + a version stamp from v1.3 on
   const src = await page.evaluate(() => ({
     line: document.documentElement.outerHTML.indexOf("I'M AM GUARDING THE HOUSE") !== -1,
     boof: typeof BusGames !== 'undefined',
     foot: document.getElementById('foot').textContent,
   }));
   check('exact line "I\'M AM GUARDING THE HOUSE" present', src.line, '');
-  check('version bumped to v1.3', /v1\.3/.test(src.foot), JSON.stringify(src.foot));
+  const fv = parseFloat(((src.foot.match(/v(\d+\.\d+)/) || [])[1]) || '0');
+  check('version bumped to v1.3 or later', fv >= 1.3, JSON.stringify(src.foot));
 
   // the "boof" bark renders real signal through the ONE shared master (OfflineAudioContext)
   const boofPeak = await page.evaluate(async () => {

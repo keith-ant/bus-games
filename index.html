@@ -176,6 +176,88 @@ button{font-family:inherit}
 .jpp #nextday{width:100%;font-size:21px;font-weight:900;color:#fff;background:#e8590c;border:none;border-radius:99px;
  padding:15px 10px;box-shadow:0 5px 0 #a83b00;touch-action:manipulation;cursor:pointer;animation:pulse 1.1s ease-in-out infinite}
 .jpp .rsub{font-size:11.5px;font-weight:800;color:#a08c6e;margin-top:9px;letter-spacing:1px}
+
+/* ============================ GAME 2: Snapshot Jigsaw (scoped .snj) ============================ */
+.snj{font-family:"Arial Rounded MT Bold","Helvetica Rounded","Trebuchet MS","Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+ -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#2e211a}
+.snj canvas{display:block}
+.snj #scv{position:absolute;inset:0;touch-action:none}
+.snj #shud{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;gap:6px;
+ padding:7px 8px;padding-top:calc(7px + env(safe-area-inset-top,0px));
+ padding-left:calc(56px + env(safe-area-inset-left,0px));padding-right:calc(8px + env(safe-area-inset-right,0px));
+ background:linear-gradient(180deg,rgba(26,18,12,.97),rgba(26,18,12,.8));
+ border-bottom:3px solid rgba(0,0,0,.4);color:#fff}
+.snj #shud .hb{min-width:42px;height:42px;border-radius:13px;border:2px solid rgba(255,255,255,.32);
+ background:rgba(0,0,0,.32);font-size:18px;color:#fff;touch-action:manipulation;cursor:pointer;
+ padding:0 8px;font-weight:900;flex:0 0 auto;line-height:1}
+.snj #shud .hb:active{transform:translateY(2px)}
+.snj #snjMid{flex:1;text-align:center;line-height:1;min-width:0}
+.snj #snjCount{font-size:25px;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.5);letter-spacing:.5px}
+.snj #snjTime{font-size:10.5px;font-weight:800;opacity:.82;letter-spacing:2px;margin-top:3px}
+.snj .ov{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:12px;
+ padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));
+ background:rgba(22,13,7,.62);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);touch-action:pan-y}
+.snj .ov.hidden{display:none}
+.snj .pcard{background:#fffdf2;border:4px solid #2f2418;border-radius:26px;box-shadow:0 10px 0 rgba(0,0,0,.35);
+ padding:16px 14px 18px;text-align:center;max-width:420px;width:100%;max-height:96%;overflow:auto;color:#2f2418;
+ touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.snj .pt1{font-size:clamp(30px,9.4vw,44px);font-weight:900;line-height:.92;letter-spacing:-1px;color:#5f3dc4;
+ text-shadow:0 3px 0 rgba(0,0,0,.12)}
+.snj .pt2{font-size:clamp(12px,3.9vw,16px);font-weight:900;color:#b3541e;margin-top:6px;letter-spacing:2px}
+.snj .priv{margin:10px 0 4px;font-size:12px;font-weight:800;line-height:1.45;color:#2b6a3f;background:#e9f7ee;
+ border:2px solid #b7e2c5;border-radius:14px;padding:8px 10px;text-align:left}
+.snj .hint{font-size:11px;font-weight:700;color:#8a7f6a;line-height:1.45;margin:6px 4px 2px}
+.snj .stl{font-size:12.5px;font-weight:900;color:#1f6f38;margin:10px 0 2px;min-height:16px}
+.snj .stl.warn{color:#c92a2a}
+.snj .bigbtn{display:block;width:100%;font-size:18px;font-weight:900;color:#fff;border:none;border-radius:99px;
+ padding:14px 10px;box-shadow:0 5px 0 rgba(0,0,0,.3);touch-action:manipulation;cursor:pointer;margin:9px 0 0;line-height:1.15}
+.snj .bigbtn:active{transform:translateY(3px)}
+.snj #snjPick{background:#1c7ed6;box-shadow:0 5px 0 #11589f}
+.snj #snjDogs{background:#2f9e44;box-shadow:0 5px 0 #1b6b2c}
+.snj #snjGo{background:#e8590c;box-shadow:0 5px 0 #a83b00;font-size:21px;margin-top:13px}
+.snj .row{display:flex;gap:7px;margin-top:8px}
+.snj .dffw{font-size:11px;font-weight:900;letter-spacing:3px;color:#8a5a2b;margin:14px 0 0}
+.snj .dpill{flex:1;font-size:11.5px;font-weight:900;color:#5c5446;background:#f1ece0;border:3px solid #d9cfba;
+ border-radius:16px;padding:8px 3px 9px;touch-action:manipulation;cursor:pointer;line-height:1.3;min-width:0}
+.snj .dpill b{display:block;font-size:13px;color:#b3541e;letter-spacing:1px;margin-bottom:1px}
+.snj .dpill.sel{background:#fff3bf;border-color:#e8590c;color:#2f2418;box-shadow:0 3px 0 #e8590c}
+.snj #snjTilt{display:block;width:100%;margin-top:12px;font-size:12px;font-weight:900;color:#3b3325;background:#efe8d8;
+ border:3px solid #cdbfa4;border-radius:18px;padding:11px 12px;touch-action:manipulation;cursor:pointer;line-height:1.35}
+.snj #snjTilt[data-mstate="on"]{background:#d3f9d8;border-color:#2f9e44;color:#1b6b2c}
+.snj #snjTilt[data-mstate="requesting"]{opacity:.7}
+.snj #snjTilt[data-mstate="blocked"],.snj #snjTilt[data-mstate="denied"],
+.snj #snjTilt[data-mstate="unsupported"]{background:#ffe9e0;border-color:#e8590c;color:#a83b00}
+.snj .tiny{font-size:10.5px;font-weight:800;color:#9a8f7a;margin-top:7px;line-height:1.4}
+.snj #snjClear{display:inline-block;margin-top:9px;font-size:11px;font-weight:900;color:#c92a2a;background:none;
+ border:none;text-decoration:underline;touch-action:manipulation;cursor:pointer;padding:7px 6px}
+.snj #snjFile{position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0}
+.snj .wcap{font-size:11.5px;font-weight:900;letter-spacing:2.5px;color:#8a5a2b;margin-bottom:4px}
+.snj .wt{font-size:clamp(34px,11vw,52px);font-weight:900;line-height:.94;letter-spacing:-1px;color:#2f9e44;
+ text-shadow:0 3px 0 rgba(0,0,0,.12)}
+.snj .wstats{margin:12px 0 6px;border:3px solid #e6dcc7;border-radius:18px;padding:7px 13px;background:#fbf6e7;text-align:left}
+.snj .wrow{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:800;color:#5c5446;padding:4px 2px}
+.snj .wrow b{font-size:19px;color:#2f2418}
+.snj .wrow+.wrow{border-top:2px dashed #e6dcc7}
+.snj #snjNB{font-size:13px;font-weight:900;color:#e8590c;letter-spacing:2px;min-height:18px;margin-top:4px}
+.snj .wbtns{display:flex;gap:7px;margin-top:10px}
+.snj .wbtns button{flex:1;font-size:12px;font-weight:900;color:#fff;border:none;border-radius:99px;padding:13px 2px;
+ touch-action:manipulation;cursor:pointer;min-width:0;white-space:nowrap;overflow:hidden}
+.snj .wbtns button:active{transform:translateY(2px)}
+.snj #snjAgain{background:#2f9e44;box-shadow:0 4px 0 #1b6b2c}
+.snj #snjNew{background:#1c7ed6;box-shadow:0 4px 0 #11589f}
+.snj #snjHome{background:#5c7cfa;box-shadow:0 4px 0 #3b5bdb}
+.snj #snjToasts{position:absolute;left:0;right:0;top:calc(var(--shudh,58px) + 8px);z-index:8;pointer-events:none;
+ display:flex;flex-direction:column;align-items:center;gap:4px}
+.snj .stoast{background:rgba(22,15,8,.88);color:#fff;font-weight:800;font-size:14px;padding:6px 14px;border-radius:99px;
+ animation:snjtin 1.6s ease-out forwards;border:2px solid rgba(255,255,255,.22);max-width:88vw;text-align:center}
+@keyframes snjtin{0%{opacity:0;transform:translateY(10px) scale(.7)}12%{opacity:1;transform:translateY(0) scale(1.06)}
+22%{transform:scale(1)}68%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
+.snj #snjBusy{position:absolute;inset:0;z-index:12;display:none;align-items:center;justify-content:center;
+ background:rgba(22,13,7,.55);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.snj #snjBusy.on{display:flex}
+.snj #snjBusyTxt{color:#fff;font-size:17px;font-weight:900;letter-spacing:1px;text-align:center;padding:14px 22px;
+ background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.3);border-radius:99px;animation:snjbz 1.1s ease-in-out infinite}
+@keyframes snjbz{0%,100%{opacity:.65}50%{opacity:1}}
 </style>
 
 <div id="menu">
@@ -188,7 +270,7 @@ button{font-family:inherit}
     <div id="hero"><canvas id="heroCv"></canvas><button id="muteBtn" data-muteui aria-label="toggle sound">&#128266;</button><div id="muteHint">tap for sound</div></div>
     <div id="libhdr"><span class="lh1">GAME LIBRARY</span><span class="lh2">tap a card to ride</span></div>
     <div id="lib"></div>
-    <div id="foot">v1.3<br>&#128652; Bus Games &middot; powered by Claude</div>
+    <div id="foot">v1.4<br>&#128652; Bus Games &middot; powered by Claude</div>
   </div>
 </div>
 
@@ -2947,6 +3029,1375 @@ window.BusGames = BusGames;
 
 
 /* ##########################################################################################
+   GAME #2 — Snapshot Jigsaw                                                  (scoped .snj)
+   A real interlocking jigsaw cut from the player's OWN photos, with tilt + shake.
+
+   PRIVACY — non-negotiable, and stated in the game's UI:
+     * Photos NEVER leave the device. There is no network code in this game (or this file):
+       no fetch, no XHR, no beacons, no remote URLs. Picked photos are decoded, downscaled
+       and re-encoded entirely inside a <canvas> on this page.
+     * The canvas re-encode also strips EVERY byte of metadata (EXIF, GPS location, etc).
+     * They are stored ONLY in this browser's own IndexedDB (db "busgames-snap"). The
+       "Remove all my photos" button wipes that store. If IndexedDB is unavailable,
+       blocked, or partitioned (private mode / a sandboxed iframe), the game silently
+       falls back to in-memory-for-this-session and TELLS the user nothing persisted.
+       A storage failure can never break the game.
+
+   MOTION — DeviceMotion permission rules (iOS 13+):
+     * `DeviceMotionEvent.requestPermission()` MUST be called synchronously inside a user
+       gesture; same for `DeviceOrientationEvent.requestPermission()`. Both are awaited
+       from the "Enable Tilt & Shake" tap.
+     * A cross-origin <iframe> only gets devicemotion if the EMBEDDING page's iframe tag
+       carries `allow="accelerometer; gyroscope"`. We cannot control the claude.ai
+       artifact wrapper, so a "granted" that never delivers a single non-null
+       accelerationIncludingGravity within 1500ms is reported to the player as
+       "Motion is blocked inside this page's frame" — never a silently dead feature.
+     * The `devicemotion` listener is attached only while this game is mounted (and only
+       after the player enables it) and is removed in destroy().
+     * With no sensors, the 🔀 Shuffle HUD button does the same scramble. The game is
+       100% playable with zero sensors and zero photos.
+   ########################################################################################## */
+(function () {
+  var U = BusGames.util, TAU = U.TAU, ell = U.ell, cir = U.cir, rr = U.rr, SFONT = U.FONT;
+  function hsh(n) { var x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function rj(j) { return (Math.random() * 2 - 1) * j; }
+  function nowMs() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+
+  /* =========================================================================================
+     PHOTO STASH — IndexedDB ("busgames-snap" / object store "photos") with a transparent
+     in-memory fallback. Every public method returns a Promise and NEVER rejects upward.
+     ========================================================================================= */
+  var DB_NAME = 'busgames-snap', DB_STORE = 'photos';
+  var Stash = (function () {
+    var mem = [], memId = 1, useMem = false, dbp = null;
+    function memMode() { return useMem || !window.indexedDB; }
+    function open() {
+      if (dbp) return dbp;
+      dbp = new Promise(function (res, rej) {
+        var idb = window.indexedDB, r;
+        if (!idb) { rej(new Error('no-idb')); return; }
+        try { r = idb.open(DB_NAME, 1); } catch (e) { rej(e); return; }
+        var done = false, tm = setTimeout(function () { if (!done) { done = true; rej(new Error('idb-timeout')); } }, 4000);
+        r.onupgradeneeded = function () {
+          try { if (!r.result.objectStoreNames.contains(DB_STORE)) r.result.createObjectStore(DB_STORE, { autoIncrement: true }); } catch (e) {}
+        };
+        r.onsuccess = function () { if (done) return; done = true; clearTimeout(tm); res(r.result); };
+        r.onerror   = function () { if (done) return; done = true; clearTimeout(tm); rej(r.error || new Error('idb-open')); };
+        r.onblocked = function () { if (done) return; done = true; clearTimeout(tm); rej(new Error('idb-blocked')); };
+      });
+      return dbp;
+    }
+    function memAdd(blobs) { for (var i = 0; i < blobs.length; i++) mem.push({ k: 'm' + (memId++), b: blobs[i] }); return { n: mem.length, persisted: false }; }
+    function memKeys() { return mem.map(function (m) { return m.k; }); }
+    function memGet(k) { for (var i = 0; i < mem.length; i++) if (mem[i].k === k) return mem[i].b; return null; }
+    function idbAdd(blobs) {
+      return open().then(function (db) {
+        return new Promise(function (res, rej) {
+          var t; try { t = db.transaction(DB_STORE, 'readwrite'); } catch (e) { rej(e); return; }
+          var os = t.objectStore(DB_STORE);
+          for (var i = 0; i < blobs.length; i++) os.put({ b: blobs[i] });
+          t.oncomplete = function () { res(true); };
+          t.onerror = function () { rej(t.error || new Error('tx')); };
+          t.onabort = function () { rej(t.error || new Error('tx-abort')); };
+        });
+      });
+    }
+    function idbReq(mode, run) {
+      return open().then(function (db) {
+        return new Promise(function (res, rej) {
+          var t, q;
+          try { t = db.transaction(DB_STORE, mode); q = run(t.objectStore(DB_STORE)); } catch (e) { rej(e); return; }
+          q.onsuccess = function () { res(q.result); };
+          q.onerror = function () { rej(q.error || new Error('req')); };
+        });
+      });
+    }
+    return {
+      persisted: function () { return !memMode(); },
+      add: function (blobs) {
+        var self = this;
+        if (memMode()) return Promise.resolve(memAdd(blobs));
+        return idbAdd(blobs)
+          .then(function () { return self.count().then(function (n) { return { n: n, persisted: !memMode() }; }); })
+          .catch(function () { useMem = true; return memAdd(blobs); });
+      },
+      count: function () {
+        if (memMode()) return Promise.resolve(mem.length);
+        return idbReq('readonly', function (os) { return os.count(); })
+          .then(function (n) { return typeof n === 'number' ? n : 0; })
+          .catch(function () { useMem = true; return mem.length; });
+      },
+      keys: function () {
+        if (memMode()) return Promise.resolve(memKeys());
+        return idbReq('readonly', function (os) { return os.getAllKeys(); })
+          .then(function (k) { return k || []; })
+          .catch(function () { useMem = true; return memKeys(); });
+      },
+      get: function (k) {
+        if (memMode()) return Promise.resolve(memGet(k));
+        return idbReq('readonly', function (os) { return os.get(k); })
+          .then(function (v) { return (v && v.b) ? v.b : null; })
+          .catch(function () { useMem = true; return memGet(k); });
+      },
+      clear: function () {
+        mem.length = 0;
+        if (memMode()) return Promise.resolve(true);
+        return idbReq('readwrite', function (os) { return os.clear(); })
+          .then(function () { return true; })
+          .catch(function () { useMem = true; return true; });
+      },
+      /* random photo, avoiding `notK` when there is more than one in the stash */
+      pick: function (notK) {
+        var self = this;
+        return self.keys().then(function (ks) {
+          if (!ks || !ks.length) return null;
+          var pool = ks;
+          if (ks.length > 1 && notK !== null && notK !== undefined) {
+            pool = [];
+            for (var i = 0; i < ks.length; i++) if (String(ks[i]) !== String(notK)) pool.push(ks[i]);
+            if (!pool.length) pool = ks;
+          }
+          var k = pool[(Math.random() * pool.length) | 0];
+          return self.get(k).then(function (b) { return b ? { key: k, blob: b } : null; });
+        }).catch(function () { return null; });
+      }
+    };
+  })();
+
+  /* =========================================================================================
+     IMAGE PIPELINE — decode (honouring EXIF rotation) -> downscale (long edge <= 1280)
+     -> re-encode to JPEG. The re-encode strips all metadata. Sequential, memory-friendly.
+     ========================================================================================= */
+  var MAXEDGE = 1280, JPEG_Q = 0.82, MAX_FILES = 60;
+  function decodeViaImg(src) {
+    return new Promise(function (res, rej) {
+      var url;
+      try { url = URL.createObjectURL(src); } catch (e) { rej(e); return; }
+      var im = new Image();
+      im.onload = function () { try { URL.revokeObjectURL(url); } catch (e) {} res(im); };
+      im.onerror = function () { try { URL.revokeObjectURL(url); } catch (e) {} rej(new Error('img-decode')); };
+      im.src = url;
+    });
+  }
+  function decodeAny(src) {
+    if (typeof createImageBitmap === 'function') {
+      var p = null;
+      try { p = createImageBitmap(src, { imageOrientation: 'from-image' }); } catch (e) { p = null; }
+      if (p && p.then) {
+        return p.catch(function () {
+          try { return createImageBitmap(src); } catch (e2) { return decodeViaImg(src); }
+        }).catch(function () { return decodeViaImg(src); });
+      }
+      try { return createImageBitmap(src).catch(function () { return decodeViaImg(src); }); } catch (e3) {}
+    }
+    return decodeViaImg(src);
+  }
+  function srcW(s) { return s.width || s.naturalWidth || 0; }
+  function srcH(s) { return s.height || s.naturalHeight || 0; }
+  function dataURLtoBlob(du) {
+    var i = du.indexOf(','), b = atob(du.slice(i + 1)), n = b.length, a = new Uint8Array(n);
+    for (var j = 0; j < n; j++) a[j] = b.charCodeAt(j);
+    return new Blob([a], { type: 'image/jpeg' });
+  }
+  /* decoded image -> <=1280px canvas (frees the bitmap) */
+  function toCanvas(src) {
+    var sw = srcW(src), sh = srcH(src);
+    var k = Math.min(1, MAXEDGE / Math.max(1, Math.max(sw, sh)));
+    var c2 = document.createElement('canvas');
+    c2.width = Math.max(1, Math.round(sw * k)); c2.height = Math.max(1, Math.round(sh * k));
+    c2.getContext('2d').drawImage(src, 0, 0, c2.width, c2.height);
+    if (src.close) { try { src.close(); } catch (e) {} }
+    return c2;
+  }
+  function shrinkToJpeg(src) {
+    return new Promise(function (res, rej) {
+      if (!srcW(src) || !srcH(src)) { rej(new Error('zero-size')); return; }
+      var c2 = toCanvas(src);
+      function done(b) { c2.width = c2.height = 1; if (b) res(b); else rej(new Error('encode')); }
+      try {
+        if (c2.toBlob) c2.toBlob(done, 'image/jpeg', JPEG_Q);
+        else done(dataURLtoBlob(c2.toDataURL('image/jpeg', JPEG_Q)));
+      } catch (e) { rej(e); }
+    });
+  }
+  /* FileList -> jpeg Blob[] (sequential; bad files are skipped, never fatal) */
+  function importFiles(files, onStep) {
+    var out = [], i = 0, list = [], j;
+    for (j = 0; j < files.length && j < MAX_FILES; j++) list.push(files[j]);
+    function step() {
+      if (i >= list.length) return Promise.resolve(out);
+      var f = list[i++];
+      if (onStep) try { onStep(i, list.length); } catch (e) {}
+      if (f && f.type && f.type.indexOf('image/') !== 0) return step();
+      return decodeAny(f).then(shrinkToJpeg).then(function (b) { out.push(b); })
+        .catch(function () {}).then(step);
+    }
+    return step().catch(function () { return out; });
+  }
+
+  /* =========================================================================================
+     JIGSAW EDGE GEOMETRY — the classic "mushroom" tab as 3 cubic beziers (10 points).
+     `ls` runs 0..1 along the edge, `ws` is the perpendicular bulge (in fractions of the
+     short cell side). `F` (+1/-1) picks which neighbour gets the tab; small jitters make
+     every edge organic. One def is shared by both adjacent pieces (traced in reverse).
+     ========================================================================================= */
+  function edgePts(t, b, cj, d, a, e2, F) {
+    return {
+      ls: [0, 0.2, 0.5 + b + d, 0.5 - t + b, 0.5 - 2 * t + b - d, 0.5 + 2 * t + b - d, 0.5 + t + b, 0.5 + b + d, 0.8, 1],
+      ws: [0, a, F * (-t + cj), F * (t + cj), F * (3 * t + cj), F * (3 * t + cj), F * (t + cj), F * (-t + cj), e2, 0]
+    };
+  }
+  function mkEdge() {
+    return edgePts(0.085 + Math.random() * 0.025, rj(0.04), rj(0.028), rj(0.035), rj(0.022), rj(0.022),
+      Math.random() < 0.5 ? 1 : -1);
+  }
+  /* normalized edge -> 10 absolute points along (sx,sy)->(ex,ey), bulging along (px,py)*ks */
+  function eAbs(E, sx, sy, ex, ey, px, py, ks) {
+    var o = [], i, dx = ex - sx, dy = ey - sy;
+    for (i = 0; i < 10; i++) o.push([sx + dx * E.ls[i] + px * E.ws[i] * ks, sy + dy * E.ls[i] + py * E.ws[i] * ks]);
+    return o;
+  }
+  /* append the 3 beziers of an edge (we are already AT its first point) */
+  function curveP(P, p, rev) {
+    if (rev) {
+      P.bezierCurveTo(p[8][0], p[8][1], p[7][0], p[7][1], p[6][0], p[6][1]);
+      P.bezierCurveTo(p[5][0], p[5][1], p[4][0], p[4][1], p[3][0], p[3][1]);
+      P.bezierCurveTo(p[2][0], p[2][1], p[1][0], p[1][1], p[0][0], p[0][1]);
+    } else {
+      P.bezierCurveTo(p[1][0], p[1][1], p[2][0], p[2][1], p[3][0], p[3][1]);
+      P.bezierCurveTo(p[4][0], p[4][1], p[5][0], p[5][1], p[6][0], p[6][1]);
+      P.bezierCurveTo(p[7][0], p[7][1], p[8][0], p[8][1], p[9][0], p[9][1]);
+    }
+  }
+  /* a standalone s*s piece path at (0,0); each side: 0 = flat, +1 = tab out, -1 = notch in */
+  function thumbPiece(s, top, right, bot, left, sd) {
+    function E(k, q) { return edgePts(0.1, (hsh(sd + q) - 0.5) * 0.06, (hsh(sd + q + 1) - 0.5) * 0.05, (hsh(sd + q + 2) - 0.5) * 0.05, 0, 0, k); }
+    var P = new Path2D();
+    P.moveTo(0, 0);
+    if (!top) P.lineTo(s, 0); else curveP(P, eAbs(E(top, 1), 0, 0, s, 0, 0, -1, s), false);
+    if (!right) P.lineTo(s, s); else curveP(P, eAbs(E(right, 4), s, 0, s, s, 1, 0, s), false);
+    if (!bot) P.lineTo(0, s); else curveP(P, eAbs(E(bot, 7), s, s, 0, s, 0, 1, s), false);
+    if (!left) P.lineTo(0, 0); else curveP(P, eAbs(E(left, 10), 0, s, 0, 0, -1, 0, s), false);
+    P.closePath();
+    return P;
+  }
+
+  /* =========================================================================================
+     BUILT-IN FALLBACK ART — Junie (black lab) & Ollie (white goldendoodle) sitting on the
+     paver patio under the plum tree. Pure canvas; the game is fully playable with zero
+     photos, and this is the deterministic fixture the automated tests use.
+     ========================================================================================= */
+  function eye(c, x, y, r, iris) {
+    c.fillStyle = '#fff'; ell(c, x, y, r, r * 0.92); c.fill();
+    c.fillStyle = iris; cir(c, x, y + r * 0.08, r * 0.64); c.fill();
+    c.fillStyle = '#15110d'; cir(c, x, y + r * 0.1, r * 0.38); c.fill();
+    c.fillStyle = '#fff'; cir(c, x - r * 0.26, y - r * 0.26, r * 0.26); c.fill();
+    cir(c, x + r * 0.2, y + r * 0.3, r * 0.11); c.fill();
+  }
+  /* a blob of overlapping circles = a curly coat with one clean outer outline */
+  function fluff(c, x, y, r, n, col, sd) {
+    var i, a, k, pts = [], lw = c.lineWidth;
+    for (i = 0; i < n; i++) {
+      a = (i / n) * TAU + (hsh(sd + i) - 0.5) * 0.7;
+      k = r * (0.30 + hsh(sd * 3.3 + i) * 0.2);
+      pts.push([x + Math.cos(a) * (r - k * 0.5), y + Math.sin(a) * (r - k * 0.5), k]);
+    }
+    pts.push([x, y, r * 0.97]);
+    c.fillStyle = c.strokeStyle;
+    for (i = 0; i < pts.length; i++) { cir(c, pts[i][0], pts[i][1], pts[i][2] + lw); c.fill(); }
+    c.fillStyle = col;
+    for (i = 0; i < pts.length; i++) { cir(c, pts[i][0], pts[i][1], pts[i][2]); c.fill(); }
+  }
+  function cloud2(c, x, y, r) {
+    cir(c, x, y, r); c.fill(); cir(c, x - r, y + r * 0.3, r * 0.72); c.fill();
+    cir(c, x + r * 1.05, y + r * 0.25, r * 0.8); c.fill(); cir(c, x + r * 0.3, y - r * 0.5, r * 0.62); c.fill();
+  }
+  function plum(c, x, y, r) {
+    c.strokeStyle = '#3f6b34'; c.lineWidth = Math.max(1, r * 0.18); c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x, y - r * 0.8); c.quadraticCurveTo(x + r * 0.5, y - r * 1.5, x + r * 0.25, y - r * 1.85); c.stroke();
+    c.fillStyle = '#4c2a82'; cir(c, x, y, r); c.fill();
+    c.fillStyle = '#6741b3'; cir(c, x - r * 0.16, y - r * 0.14, r * 0.8); c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.5)'; ell(c, x - r * 0.32, y - r * 0.38, r * 0.28, r * 0.18, -0.6); c.fill();
+  }
+  function drawJunie(c, cx, by, S) {
+    var DK = '#262626', DKO = '#0f0f0f', hy = by - S * 1.30;
+    c.fillStyle = 'rgba(0,0,0,0.22)'; ell(c, cx, by + S * 0.05, S * 0.66, S * 0.16); c.fill();
+    c.lineJoin = 'round'; c.lineCap = 'round'; c.lineWidth = S * 0.034; c.strokeStyle = DKO;
+    /* haunches + back paws + tail */
+    c.fillStyle = '#1e1e1e';
+    ell(c, cx - S * 0.46, by - S * 0.2, S * 0.27, S * 0.31, 0.15); c.fill(); c.stroke();
+    ell(c, cx + S * 0.46, by - S * 0.2, S * 0.27, S * 0.31, -0.15); c.fill(); c.stroke();
+    c.fillStyle = '#2e2e2e';
+    ell(c, cx - S * 0.55, by - S * 0.02, S * 0.16, S * 0.08); c.fill(); c.stroke();
+    ell(c, cx + S * 0.55, by - S * 0.02, S * 0.16, S * 0.08); c.fill(); c.stroke();
+    c.strokeStyle = DK; c.lineWidth = S * 0.13;
+    c.beginPath(); c.moveTo(cx + S * 0.42, by - S * 0.1);
+    c.quadraticCurveTo(cx + S * 0.88, by + S * 0.04, cx + S * 1.06, by - S * 0.2); c.stroke();
+    c.lineWidth = S * 0.034; c.strokeStyle = DKO;
+    /* body */
+    c.fillStyle = DK;
+    c.beginPath(); c.moveTo(cx - S * 0.4, by - S * 0.05);
+    c.bezierCurveTo(cx - S * 0.49, by - S * 0.7, cx - S * 0.31, by - S * 1.07, cx, by - S * 1.07);
+    c.bezierCurveTo(cx + S * 0.31, by - S * 1.07, cx + S * 0.49, by - S * 0.7, cx + S * 0.4, by - S * 0.05);
+    c.closePath(); c.fill(); c.stroke();
+    /* front legs + paws + chest star */
+    c.fillStyle = DK;
+    rr(c, cx - S * 0.275, by - S * 0.64, S * 0.175, S * 0.66, S * 0.085); c.fill(); c.stroke();
+    rr(c, cx + S * 0.1, by - S * 0.64, S * 0.175, S * 0.66, S * 0.085); c.fill(); c.stroke();
+    c.fillStyle = '#2e2e2e';
+    ell(c, cx - S * 0.19, by - S * 0.015, S * 0.14, S * 0.075); c.fill(); c.stroke();
+    ell(c, cx + S * 0.19, by - S * 0.015, S * 0.14, S * 0.075); c.fill(); c.stroke();
+    c.fillStyle = '#e9e2d6'; ell(c, cx, by - S * 0.8, S * 0.055, S * 0.08); c.fill();
+    /* collar + tag */
+    c.fillStyle = '#e03131'; c.strokeStyle = '#841f1f'; c.lineWidth = S * 0.02;
+    rr(c, cx - S * 0.305, by - S * 1.08, S * 0.61, S * 0.115, S * 0.055); c.fill(); c.stroke();
+    c.fillStyle = '#ffd43b'; c.strokeStyle = '#8a6a00'; c.lineWidth = S * 0.016;
+    cir(c, cx, by - S * 0.965, S * 0.055); c.fill(); c.stroke();
+    /* ears, head, muzzle, face */
+    c.lineWidth = S * 0.034; c.strokeStyle = DKO; c.fillStyle = '#1c1c1c';
+    ell(c, cx - S * 0.41, hy + S * 0.07, S * 0.16, S * 0.31, -0.34); c.fill(); c.stroke();
+    ell(c, cx + S * 0.41, hy + S * 0.07, S * 0.16, S * 0.31, 0.34); c.fill(); c.stroke();
+    c.fillStyle = DK; cir(c, cx, hy, S * 0.4); c.fill(); c.stroke();
+    c.fillStyle = '#3a3a3a'; ell(c, cx, hy + S * 0.185, S * 0.24, S * 0.185); c.fill(); c.stroke();
+    c.fillStyle = '#161616'; ell(c, cx, hy + S * 0.27, S * 0.115, S * 0.08); c.fill();
+    c.fillStyle = '#ff7ab8'; ell(c, cx, hy + S * 0.31, S * 0.075, S * 0.085); c.fill();
+    c.strokeStyle = '#d9568f'; c.lineWidth = S * 0.013;
+    c.beginPath(); c.moveTo(cx, hy + S * 0.275); c.lineTo(cx, hy + S * 0.375); c.stroke();
+    c.fillStyle = '#0c0c0c'; ell(c, cx, hy + S * 0.085, S * 0.105, S * 0.075); c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.4)'; ell(c, cx - S * 0.038, hy + S * 0.062, S * 0.032, S * 0.02, -0.4); c.fill();
+    eye(c, cx - S * 0.165, hy - S * 0.08, S * 0.085, '#7a4a21');
+    eye(c, cx + S * 0.165, hy - S * 0.08, S * 0.085, '#7a4a21');
+    c.fillStyle = '#46342a';
+    ell(c, cx - S * 0.165, hy - S * 0.195, S * 0.075, S * 0.026, 0.12); c.fill();
+    ell(c, cx + S * 0.165, hy - S * 0.195, S * 0.075, S * 0.026, -0.12); c.fill();
+  }
+  function drawOllie(c, cx, by, S) {
+    var CR = '#f2e9da', CR2 = '#e7dbc6', CRO = '#b6a283', hy = by - S * 1.26;
+    c.fillStyle = 'rgba(0,0,0,0.2)'; ell(c, cx, by + S * 0.05, S * 0.62, S * 0.15); c.fill();
+    c.lineJoin = 'round'; c.lineCap = 'round'; c.lineWidth = S * 0.028; c.strokeStyle = CRO;
+    fluff(c, cx + S * 0.76, by - S * 0.34, S * 0.16, 7, CR2, 31);
+    fluff(c, cx - S * 0.44, by - S * 0.22, S * 0.29, 9, CR2, 3);
+    fluff(c, cx + S * 0.44, by - S * 0.22, S * 0.29, 9, CR2, 5);
+    fluff(c, cx, by - S * 0.62, S * 0.45, 14, CR, 7);
+    c.fillStyle = CR;
+    rr(c, cx - S * 0.255, by - S * 0.6, S * 0.17, S * 0.62, S * 0.08); c.fill(); c.stroke();
+    rr(c, cx + S * 0.085, by - S * 0.6, S * 0.17, S * 0.62, S * 0.08); c.fill(); c.stroke();
+    fluff(c, cx - S * 0.17, by - S * 0.02, S * 0.105, 5, CR, 11);
+    fluff(c, cx + S * 0.17, by - S * 0.02, S * 0.105, 5, CR, 13);
+    c.fillStyle = '#0ca678'; c.strokeStyle = '#06664a'; c.lineWidth = S * 0.02;
+    rr(c, cx - S * 0.29, by - S * 1.07, S * 0.58, S * 0.11, S * 0.05); c.fill(); c.stroke();
+    c.strokeStyle = CRO; c.lineWidth = S * 0.028;
+    fluff(c, cx - S * 0.44, hy + S * 0.1, S * 0.16, 7, CR2, 17);
+    fluff(c, cx - S * 0.46, hy + S * 0.3, S * 0.13, 6, CR2, 18);
+    fluff(c, cx + S * 0.44, hy + S * 0.1, S * 0.16, 7, CR2, 19);
+    fluff(c, cx + S * 0.46, hy + S * 0.3, S * 0.13, 6, CR2, 20);
+    fluff(c, cx, hy, S * 0.4, 13, CR, 23);
+    fluff(c, cx, hy - S * 0.33, S * 0.165, 6, CR, 29);
+    fluff(c, cx, hy + S * 0.2, S * 0.2, 6, '#faf4ea', 37);
+    c.fillStyle = '#2b2b2b'; ell(c, cx, hy + S * 0.1, S * 0.095, S * 0.07); c.fill();
+    c.strokeStyle = '#2b2b2b'; c.lineWidth = S * 0.022;
+    c.beginPath(); c.moveTo(cx, hy + S * 0.16); c.lineTo(cx, hy + S * 0.215); c.stroke();
+    c.beginPath(); c.arc(cx - S * 0.055, hy + S * 0.215, S * 0.055, 0.15, Math.PI - 0.2); c.stroke();
+    c.beginPath(); c.arc(cx + S * 0.055, hy + S * 0.215, S * 0.055, 0.15, Math.PI - 0.2); c.stroke();
+    c.fillStyle = '#ff8fb8'; ell(c, cx + S * 0.012, hy + S * 0.29, S * 0.05, S * 0.052); c.fill();
+    eye(c, cx - S * 0.155, hy - S * 0.06, S * 0.075, '#3d2f24');
+    eye(c, cx + S * 0.155, hy - S * 0.06, S * 0.075, '#3d2f24');
+  }
+  function drawDogsArt(c, W2, H2) {
+    var i, j, x, y, n, GY = H2 * 0.40;
+    /* sky, sun, clouds */
+    var sk = c.createLinearGradient(0, 0, 0, GY);
+    sk.addColorStop(0, '#5fb0e8'); sk.addColorStop(0.65, '#a9def5'); sk.addColorStop(1, '#dff3ff');
+    c.fillStyle = sk; c.fillRect(0, 0, W2, GY + 2);
+    c.fillStyle = 'rgba(255,243,191,0.5)'; cir(c, W2 * 0.12, H2 * 0.09, W2 * 0.075); c.fill();
+    c.fillStyle = '#fff3bf'; cir(c, W2 * 0.12, H2 * 0.09, W2 * 0.046); c.fill();
+    c.fillStyle = '#ffe680'; cir(c, W2 * 0.12, H2 * 0.09, W2 * 0.032); c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.92)';
+    cloud2(c, W2 * 0.36, H2 * 0.07, W2 * 0.03); cloud2(c, W2 * 0.55, H2 * 0.125, W2 * 0.022);
+    /* cedar back fence */
+    var FT = H2 * 0.135, FB = GY + H2 * 0.012, pw3 = W2 / 23;
+    for (i = 0; i < 24; i++) {
+      x = i * pw3;
+      var t3 = FT + (hsh(i * 7.7) - 0.5) * H2 * 0.012;
+      c.fillStyle = 'hsl(' + (27 + (hsh(i * 3.1) - 0.5) * 9).toFixed(1) + ',46%,' + (56 + (hsh(i * 9.3) - 0.5) * 11).toFixed(1) + '%)';
+      c.fillRect(x + 1.5, t3, pw3 - 3, FB - t3);
+      c.beginPath(); c.moveTo(x + 1.5, t3); c.lineTo(x + pw3 / 2, t3 - H2 * 0.012); c.lineTo(x + pw3 - 1.5, t3); c.closePath(); c.fill();
+      c.fillStyle = 'rgba(70,40,18,0.25)'; c.fillRect(x + pw3 - 3.2, t3, 1.8, FB - t3);
+    }
+    c.fillStyle = 'rgba(60,34,14,0.18)';
+    c.fillRect(0, FT + (FB - FT) * 0.22, W2, H2 * 0.018);
+    c.fillRect(0, FT + (FB - FT) * 0.7, W2, H2 * 0.018);
+    /* paver patio (running bond, rows get taller toward the camera) + dirt strip on the right */
+    c.fillStyle = '#8e8273'; c.fillRect(0, GY, W2, H2 - GY);
+    var pwd = W2 / 7.5, gg = 2, row = 0, col, ry = GY - 1, rh;
+    while (ry < H2 + 1) {
+      rh = H2 * (0.05 + 0.05 * clamp((ry - GY) / (H2 - GY), 0, 1));
+      var off = (row % 2) ? -pwd / 2 : 0; col = 0;
+      for (x = off; x < W2 + pwd; x += pwd, col++) {
+        n = hsh(row * 31.7 + col * 7.3);
+        c.fillStyle = 'hsl(' + (30 + (n - 0.5) * 10).toFixed(1) + ',16%,' + (66 + (n - 0.5) * 13).toFixed(1) + '%)';
+        c.fillRect(x + gg, ry + gg, pwd - 2 * gg, rh - 2 * gg);
+      }
+      ry += rh; row++;
+    }
+    c.fillStyle = 'rgba(40,25,12,0.28)'; c.fillRect(0, GY, W2, H2 * 0.012);
+    var dx0 = W2 * 0.74;
+    c.fillStyle = '#7d5a3a';
+    c.beginPath(); c.moveTo(dx0 + 4, GY - 1);
+    for (i = 0; i <= 10; i++) c.lineTo(dx0 + Math.sin(i * 2.3) * W2 * 0.012, GY - 1 + i * (H2 - GY + 4) / 10);
+    c.lineTo(W2, H2 + 2); c.lineTo(W2, GY - 1); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(58,36,16,0.4)';
+    for (i = 0; i < 90; i++) { cir(c, dx0 + 6 + hsh(i * 3.7) * (W2 - dx0 - 10), GY + 6 + hsh(i * 9.1) * (H2 - GY - 12), 2 + hsh(i * 1.3) * 2.4); c.fill(); }
+    /* plum tree: trunk + branches + layered canopy + plums */
+    var TX = W2 * 0.875;
+    c.strokeStyle = '#6b4a2e'; c.lineCap = 'round'; c.lineWidth = W2 * 0.034;
+    c.beginPath(); c.moveTo(TX, GY + H2 * 0.3); c.quadraticCurveTo(TX - W2 * 0.012, GY + H2 * 0.04, TX - W2 * 0.03, FT + H2 * 0.04); c.stroke();
+    c.lineWidth = W2 * 0.015;
+    c.beginPath(); c.moveTo(TX - W2 * 0.026, FT + H2 * 0.1); c.quadraticCurveTo(TX - W2 * 0.1, FT + H2 * 0.01, TX - W2 * 0.18, FT - H2 * 0.02); c.stroke();
+    c.beginPath(); c.moveTo(TX - W2 * 0.028, FT + H2 * 0.06); c.quadraticCurveTo(TX + W2 * 0.03, FT - H2 * 0.01, TX + W2 * 0.07, FT - H2 * 0.04); c.stroke();
+    var LB = [[0.64, 0.05], [0.74, -0.01], [0.85, 0.02], [0.96, 0.06], [0.7, 0.13], [0.83, 0.12], [0.95, 0.16], [0.59, 0.13], [1.01, 0.0]];
+    for (j = 0; j < 2; j++) for (i = 0; i < LB.length; i++) {
+      var lr = W2 * (0.082 + hsh(i * 5.1 + j) * 0.034) * (j ? 0.84 : 1);
+      c.fillStyle = j ? '#4e9a59' : '#3e7f49';
+      cir(c, W2 * LB[i][0] + (j ? W2 * 0.012 : 0), H2 * (LB[i][1] + 0.06) - (j ? H2 * 0.018 : 0), lr); c.fill();
+    }
+    for (i = 0; i < 16; i++) {
+      var bi = i % LB.length;
+      plum(c, W2 * LB[bi][0] + (hsh(i * 11.3) - 0.5) * W2 * 0.07, H2 * (LB[bi][1] + 0.075) + (hsh(i * 4.7) - 0.5) * H2 * 0.05,
+        W2 * (0.0115 + hsh(i * 2.2) * 0.004));
+    }
+    /* canopy shadow + fallen plums + a tennis ball */
+    c.fillStyle = 'rgba(40,28,16,0.16)'; ell(c, W2 * 0.84, GY + H2 * 0.13, W2 * 0.22, H2 * 0.06); c.fill();
+    plum(c, W2 * 0.705, GY + H2 * 0.27, W2 * 0.014);
+    plum(c, W2 * 0.655, GY + H2 * 0.315, W2 * 0.013);
+    plum(c, W2 * 0.81, GY + H2 * 0.41, W2 * 0.015);
+    c.fillStyle = '#d7e84a'; cir(c, W2 * 0.185, GY + H2 * 0.4, W2 * 0.021); c.fill();
+    c.strokeStyle = '#fff'; c.lineWidth = W2 * 0.0034;
+    c.beginPath(); c.arc(W2 * 0.185, GY + H2 * 0.4, W2 * 0.0145, 0.6, 2.3); c.stroke();
+    c.beginPath(); c.arc(W2 * 0.185, GY + H2 * 0.4, W2 * 0.0145, 3.7, 5.4); c.stroke();
+    /* THE DOGS */
+    drawOllie(c, W2 * 0.645, GY + H2 * 0.33, W2 * 0.152);
+    drawJunie(c, W2 * 0.395, GY + H2 * 0.345, W2 * 0.165);
+    /* a butterfly for Ollie to look at */
+    c.fillStyle = '#ffd43b';
+    ell(c, W2 * 0.785, GY - H2 * 0.025, W2 * 0.012, W2 * 0.008, -0.7); c.fill();
+    ell(c, W2 * 0.799, GY - H2 * 0.02, W2 * 0.012, W2 * 0.008, 0.7); c.fill();
+    c.fillStyle = '#3a2a1e'; ell(c, W2 * 0.792, GY - H2 * 0.02, W2 * 0.0024, W2 * 0.007); c.fill();
+    /* warm vignette */
+    var vg = c.createRadialGradient(W2 * 0.5, H2 * 0.46, W2 * 0.18, W2 * 0.5, H2 * 0.52, W2 * 0.8);
+    vg.addColorStop(0, 'rgba(255,240,200,0.1)'); vg.addColorStop(0.55, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(28,15,6,0.32)');
+    c.fillStyle = vg; c.fillRect(0, 0, W2, H2);
+  }
+
+  /* =========================================================================================
+     CARD THUMBNAIL — chunky pieces bobbing on the table; one snaps into a glowing slot.
+     ========================================================================================= */
+  var TH = null;
+  function pieceAt(c, P, x, y, rot, c1, c2, s) {
+    c.save(); c.translate(x + s / 2, y + s / 2); c.rotate(rot); c.translate(-s / 2, -s / 2);
+    c.fillStyle = 'rgba(0,0,0,0.32)'; c.save(); c.translate(1, 2.6); c.fill(P); c.restore();
+    var g = c.createLinearGradient(0, 0, s, s); g.addColorStop(0, c1); g.addColorStop(1, c2);
+    c.fillStyle = g; c.fill(P);
+    c.save(); c.clip(P);
+    c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineWidth = 1.6; c.translate(0.6, 0.8); c.stroke(P);
+    c.restore();
+    c.strokeStyle = 'rgba(30,18,8,0.9)'; c.lineWidth = 1.1; c.stroke(P);
+    c.restore();
+  }
+  function snjThumb(c, w, h, t) {
+    if (!TH) {
+      TH = { s: 22 };
+      TH.fly = thumbPiece(TH.s, -1, 0, 0, 1, 41);
+      TH.a = thumbPiece(TH.s, -1, 1, 0, 0, 17);
+      TH.b = thumbPiece(TH.s, 1, 0, -1, 1, 23);
+    }
+    var s = TH.s, i;
+    var g = c.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#5e452f'); g.addColorStop(1, '#372719');
+    c.fillStyle = g; c.fillRect(0, 0, w, h);
+    c.strokeStyle = 'rgba(0,0,0,0.28)'; c.lineWidth = 1;
+    for (i = 0; i < 4; i++) {
+      c.beginPath(); c.moveTo(0, 9 + i * (h / 4));
+      c.bezierCurveTo(w * 0.3, 5 + i * (h / 4), w * 0.6, 13 + i * (h / 4), w, 8 + i * (h / 4)); c.stroke();
+    }
+    /* the "photo" with one missing piece */
+    var px = w * 0.09, py = h * 0.08, pw4 = w * 0.82, ph4 = h * 0.5;
+    c.fillStyle = 'rgba(0,0,0,0.4)'; c.fillRect(px + 2, py + 3, pw4 + 2, ph4 + 2);
+    c.fillStyle = '#fffdf2'; c.fillRect(px - 2, py - 2, pw4 + 4, ph4 + 4);
+    var sg2 = c.createLinearGradient(0, py, 0, py + ph4);
+    sg2.addColorStop(0, '#6cb8e8'); sg2.addColorStop(0.58, '#ffd08a'); sg2.addColorStop(1, '#5d9c6c');
+    c.fillStyle = sg2; c.fillRect(px, py, pw4, ph4);
+    c.fillStyle = '#fff3bf'; cir(c, px + pw4 * 0.68, py + ph4 * 0.46, 5); c.fill();
+    c.fillStyle = '#3e7f49'; ell(c, px + pw4 * 0.22, py + ph4 * 1.05, pw4 * 0.42, ph4 * 0.34); c.fill();
+    c.fillStyle = '#4e9a59'; ell(c, px + pw4 * 0.78, py + ph4 * 1.1, pw4 * 0.36, ph4 * 0.34); c.fill();
+    /* empty glowing slot (bottom-right of the photo) */
+    var sx2 = px + pw4 - s - 3, sy2 = py + ph4 - s - 2, ph5 = (t % 2.7) / 2.7;
+    c.save(); c.translate(sx2, sy2);
+    c.fillStyle = 'rgba(32,20,11,0.9)'; c.fill(TH.fly);
+    var gl = 0.5 + 0.5 * Math.sin(t * 5.4);
+    c.strokeStyle = 'rgba(255,212,59,' + (0.3 + gl * 0.6).toFixed(2) + ')'; c.lineWidth = 1.7; c.stroke(TH.fly);
+    c.restore();
+    /* loose pieces bobbing on the table */
+    pieceAt(c, TH.a, px + w * 0.03, h * 0.7 + Math.sin(t * 2.3) * 2, -0.24 + Math.sin(t * 1.7) * 0.06, '#6cb8e8', '#5d9c6c', s);
+    pieceAt(c, TH.b, px + w * 0.43, h * 0.745 + Math.sin(t * 2.0 + 1.6) * 2, 0.2 + Math.sin(t * 1.4 + 1) * 0.06, '#ffd08a', '#e8590c', s);
+    /* the flying one: rests -> arcs into the slot -> SNAPS -> rests there */
+    var rx = px + w * 0.78, ry = h * 0.71, fx2, fy2, rot2, k2;
+    if (ph5 < 0.3) { fx2 = rx; fy2 = ry + Math.sin(t * 2.6) * 2; rot2 = 0.3; }
+    else if (ph5 < 0.58) {
+      k2 = (ph5 - 0.3) / 0.28; k2 = k2 * k2 * (3 - 2 * k2);
+      fx2 = rx + (sx2 - rx) * k2; fy2 = ry + (sy2 - ry) * k2 - Math.sin(k2 * Math.PI) * 14; rot2 = 0.3 * (1 - k2);
+    } else { fx2 = sx2; fy2 = sy2; rot2 = 0; }
+    pieceAt(c, TH.fly, fx2, fy2, rot2, '#5d9c6c', '#6cb8e8', s);
+    if (ph5 >= 0.58 && ph5 < 0.8) {
+      var rk = (ph5 - 0.58) / 0.22;
+      c.strokeStyle = 'rgba(255,255,255,' + (0.9 * (1 - rk)).toFixed(2) + ')'; c.lineWidth = 2;
+      cir(c, sx2 + s / 2, sy2 + s / 2, 5 + rk * 17); c.stroke();
+    }
+  }
+
+  /* =========================================================================================
+     THE GAME
+     ========================================================================================= */
+  var GAME_HTML =
+    '<canvas id="scv"></canvas>' +
+    '<div id="shud">' +
+      '<button id="snjBack" class="hb" aria-label="back to puzzle menu">&#8617;&#65039;</button>' +
+      '<div id="snjMid"><div id="snjCount">0/0</div><div id="snjTime">0:00</div></div>' +
+      '<button id="snjShuf" class="hb" aria-label="shuffle the loose pieces">&#128256;</button>' +
+      '<button id="snjNext" class="hb" aria-label="next photo">&#128247;</button>' +
+      '<button id="snjMute" class="hb" data-muteui aria-label="mute">&#128266;</button>' +
+    '</div>' +
+    '<div id="snjToasts"></div>' +
+    '<input id="snjFile" type="file" accept="image/*" multiple tabindex="-1" aria-hidden="true">' +
+    '<div id="snjStart" class="ov"><div class="pcard">' +
+      '<div class="pt1">SNAPSHOT<br>JIGSAW</div>' +
+      '<div class="pt2">&#129513; YOUR PHOTOS, IN PIECES &#129513;</div>' +
+      '<div class="priv">&#128274; <b>Your photos never leave this phone.</b><br>' +
+        'No upload, no internet &mdash; they&rsquo;re cut up right here on the page (which also strips the location data) ' +
+        'and kept only in this browser&rsquo;s own storage.</div>' +
+      '<div class="stl" id="snjStash">No photos yet</div>' +
+      '<button id="snjPick" class="bigbtn">&#128247; Choose photos</button>' +
+      '<div class="hint">Pick a few favorites from your camera roll &mdash; they stay on your phone.<br>' +
+        'Tip: open your &#10084;&#65039; <b>Favorites</b> album and grab a bunch &mdash; I&rsquo;ll pick a random one each round.</div>' +
+      '<button id="snjDogs" class="bigbtn">&#128054; No photos? Puzzle the dogs</button>' +
+      '<div class="dffw">&#9733; HOW MANY PIECES &#9733;</div>' +
+      '<div class="row">' +
+        '<button class="dpill" id="snjD12"><b>&#9733;</b>Easy<br>3&times;4 &middot; 12</button>' +
+        '<button class="dpill" id="snjD24"><b>&#9733;&#9733;</b>Medium<br>4&times;6 &middot; 24</button>' +
+        '<button class="dpill" id="snjD48"><b>&#9733;&#9733;&#9733;</b>Hard<br>6&times;8 &middot; 48</button>' +
+      '</div>' +
+      '<button id="snjGo" class="bigbtn">&#9654; START</button>' +
+      '<button id="snjTilt" data-mstate="idle">&#128241; Enable Tilt &amp; Shake</button>' +
+      '<div class="tiny">tilt the phone to slide the loose pieces around &middot; shake it to scramble them</div>' +
+      '<button id="snjClear" style="display:none">&#128465;&#65039; Remove all my photos from this device</button>' +
+    '</div></div>' +
+    '<div id="snjWin" class="ov hidden"><div class="pcard">' +
+      '<div class="wcap">&#127902;&#65039; PICTURE PERFECT &#127902;&#65039;</div>' +
+      '<div class="wt">DONE!</div>' +
+      '<div class="wstats">' +
+        '<div class="wrow"><span>&#9201;&#65039; time</span><b id="snjWTime">0:00</b></div>' +
+        '<div class="wrow"><span>&#129513; pieces</span><b id="snjWPc">12</b></div>' +
+        '<div class="wrow"><span>&#11088; best (this size)</span><b id="snjWBest">&mdash;</b></div>' +
+      '</div>' +
+      '<div id="snjNB"></div>' +
+      '<div class="wbtns">' +
+        '<button id="snjAgain">&#128257; Same photo</button>' +
+        '<button id="snjNew">&#128247; New photo</button>' +
+        '<button id="snjHome">&#127968; Menu</button>' +
+      '</div>' +
+    '</div></div>' +
+    '<div id="snjBusy"><div id="snjBusyTxt">&#9986;&#65039; cutting&hellip;</div></div>';
+
+  BusGames.register({
+    id: 'snapshot-jigsaw',
+    title: 'Snapshot Jigsaw',
+    blurb: 'Your photos, in pieces. Tilt to slide, shake to scramble.',
+    badge: '№2',
+    bestKey: 'snap_best_12',
+    drawThumb: snjThumb,
+
+    mount: function (root, api) {
+      root.classList.add('snj');
+      root.innerHTML = GAME_HTML;
+
+      var destroyed = false, rafId = 0, L = [];
+      function on(t, ev, fn, op) { t.addEventListener(ev, fn, op); L.push([t, ev, fn, op]); }
+      function $(id) { return root.querySelector('#' + id); }
+
+      var cv = $('scv'), ctx = cv.getContext('2d');
+      var elCount = $('snjCount'), elTime = $('snjTime'), elStash = $('snjStash'),
+          elStart = $('snjStart'), elWin = $('snjWin'), elBusy = $('snjBusy'), elBusyTxt = $('snjBusyTxt'),
+          elTilt = $('snjTilt'), elShuf = $('snjShuf'), elClear = $('snjClear'),
+          elGo = $('snjGo'), fileIn = $('snjFile'), toastsEl = $('snjToasts');
+
+      /* -------------------- state -------------------- */
+      var state = 'pick';                    /* 'pick' | 'play' | 'win' */
+      var pieces = [], zord = [], placed = 0, R = 3, C = 4;
+      var BD = { x: 0, y: 0, w: 1, h: 1 }, CW = 1, CH = 1, KS = 1, OV = 8, snapR = 26;
+      var IMG = null, photoFit = null, EH = null, EV = null;
+      var curSrc = null, curKey = null, dogsCv = null, bgCv = null;
+      var playT = 0, gt = 0, last = 0, lastSec = -1;
+      var winK = 0, confetti = [], jiggleT = 0, sepT = 0;
+      var drag = null, liftK = 0;
+      var sfxCnt = 0, stashN = 0, stashPersist = true;
+      var frameLog = [];
+      var W = 390, H = 844, DPR = 1, HUDH = 58;
+      var PF = { x: 6, y: 62, w: 378, h: 760 };
+      var hitCv = document.createElement('canvas'), hitCtx;
+      hitCv.width = hitCv.height = 1; hitCtx = hitCv.getContext('2d');
+      var DIFFS = { 12: [3, 4], 24: [4, 6], 48: [6, 8] };
+      var diffN = parseInt(api.load('snap_diff') || '12', 10);
+      if (!DIFFS[diffN]) diffN = 12;
+
+      /* -------------------- audio (one shared ctx; everything -> api.audio.master) -------------------- */
+      var AC = null, bus = null, NB = null;
+      function ensureBus() {
+        if (bus || destroyed) return;
+        AC = api.audio.ctx;
+        if (!AC || !api.audio.master) return;
+        try { bus = AC.createGain(); bus.gain.value = 1; bus.connect(api.audio.master); NB = api.audio.noise(); }
+        catch (e) { bus = null; }
+      }
+      function env(g, t0, a, peak, d) {
+        g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(peak, t0 + a);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+      }
+      function sSnap() {
+        sfxCnt++; ensureBus(); if (!AC || !bus) return;
+        var t = AC.currentTime + 0.005, o = AC.createOscillator(), g = AC.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(640, t); o.frequency.exponentialRampToValueAtTime(175, t + 0.07);
+        env(g, t, 0.004, 0.5, 0.1); o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.13);
+        if (NB) {
+          var s = AC.createBufferSource(); s.buffer = NB;
+          var f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2400; f.Q.value = 1.1;
+          var g2 = AC.createGain(); env(g2, t, 0.002, 0.3, 0.05);
+          s.connect(f); f.connect(g2); g2.connect(bus); s.start(t); s.stop(t + 0.08);
+        }
+      }
+      function sPick2() {
+        sfxCnt++; ensureBus(); if (!AC || !bus) return;
+        var t = AC.currentTime + 0.005, o = AC.createOscillator(), g = AC.createGain();
+        o.type = 'triangle'; o.frequency.setValueAtTime(340, t);
+        env(g, t, 0.004, 0.1, 0.05); o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.07);
+      }
+      function sDrop() {
+        sfxCnt++; ensureBus(); if (!AC || !bus) return;
+        var t = AC.currentTime + 0.005, o = AC.createOscillator(), g = AC.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(170, t); o.frequency.exponentialRampToValueAtTime(92, t + 0.08);
+        env(g, t, 0.005, 0.16, 0.1); o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.13);
+      }
+      function sWhoosh() {
+        sfxCnt++; ensureBus(); if (!AC || !bus || !NB) return;
+        var t = AC.currentTime + 0.005, s = AC.createBufferSource(); s.buffer = NB;
+        var f = AC.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 2.2;
+        f.frequency.setValueAtTime(280, t); f.frequency.exponentialRampToValueAtTime(1900, t + 0.22);
+        f.frequency.exponentialRampToValueAtTime(430, t + 0.42);
+        var g = AC.createGain(); env(g, t, 0.03, 0.42, 0.46);
+        s.connect(f); f.connect(g); g.connect(bus); s.start(t); s.stop(t + 0.5);
+      }
+      function sWin() {
+        sfxCnt++; ensureBus(); if (!AC || !bus) return;
+        var t = AC.currentTime + 0.04, notes = [523.25, 659.25, 783.99, 1046.5, 1318.5], i;
+        for (i = 0; i < notes.length; i++) {
+          var o = AC.createOscillator(), g = AC.createGain(), t0 = t + i * 0.085;
+          o.type = i < 4 ? 'triangle' : 'sine'; o.frequency.value = notes[i];
+          env(g, t0, 0.01, i === 4 ? 0.34 : 0.2, i === 4 ? 0.7 : 0.24);
+          o.connect(g); g.connect(bus); o.start(t0); o.stop(t0 + 0.78);
+        }
+        if (NB) {
+          var s = AC.createBufferSource(); s.buffer = NB;
+          var f = AC.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 5200;
+          var g3 = AC.createGain(); env(g3, t + 0.3, 0.02, 0.09, 0.55);
+          s.connect(f); f.connect(g3); g3.connect(bus); s.start(t + 0.3); s.stop(t + 0.95);
+        }
+      }
+      function vib(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+      function toast(msg) {
+        if (destroyed) return;
+        var d = document.createElement('div'); d.className = 'stoast'; d.textContent = msg;
+        toastsEl.appendChild(d);
+        while (toastsEl.children.length > 3) toastsEl.removeChild(toastsEl.firstChild);
+        setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 1650);
+      }
+
+      /* -------------------- layout -------------------- */
+      function bakeTable() {
+        if (!bgCv) bgCv = document.createElement('canvas');
+        var dw = Math.max(2, Math.round(W * DPR)), dh = Math.max(2, Math.round(H * DPR));
+        if (bgCv.width !== dw || bgCv.height !== dh) { bgCv.width = dw; bgCv.height = dh; }
+        var c = bgCv.getContext('2d'), i, k2;
+        c.setTransform(DPR, 0, 0, DPR, 0, 0);
+        var g = c.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, '#3d2c20'); g.addColorStop(0.5, '#4c3727'); g.addColorStop(1, '#2e211a');
+        c.fillStyle = g; c.fillRect(0, 0, W, H);
+        var pw2 = 64;
+        for (i = 0; i * pw2 < W + pw2; i++) {
+          var x = i * pw2;
+          c.fillStyle = 'rgba(0,0,0,0.22)'; c.fillRect(x, 0, 2, H);
+          c.fillStyle = 'rgba(255,225,180,0.05)'; c.fillRect(x + 2, 0, 2, H);
+          c.strokeStyle = 'rgba(0,0,0,0.11)'; c.lineWidth = 1.2;
+          for (k2 = 0; k2 < 7; k2++) {
+            var gy = hsh(i * 13.7 + k2 * 5.1) * H;
+            c.beginPath(); c.moveTo(x + 4, gy);
+            c.bezierCurveTo(x + pw2 * 0.3, gy + 10, x + pw2 * 0.6, gy - 10, x + pw2 - 4, gy + 4); c.stroke();
+          }
+        }
+        var rg = c.createRadialGradient(W / 2, -H * 0.2, 10, W / 2, -H * 0.2, H * 1.15);
+        rg.addColorStop(0, 'rgba(255,236,200,0.13)'); rg.addColorStop(1, 'rgba(0,0,0,0.28)');
+        c.fillStyle = rg; c.fillRect(0, 0, W, H);
+      }
+      function resize() {
+        if (destroyed) return;
+        var r = root.getBoundingClientRect();
+        W = Math.max(140, Math.round(r.width)); H = Math.max(220, Math.round(r.height));
+        DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+        cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+        cv.style.width = W + 'px'; cv.style.height = H + 'px';
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        var hudEl = $('shud');
+        HUDH = hudEl ? Math.max(46, Math.ceil(hudEl.getBoundingClientRect().height)) : 58;
+        root.style.setProperty('--shudh', HUDH + 'px');
+        PF.x = 6; PF.y = HUDH + 4; PF.w = W - 12; PF.h = H - PF.y - 8;
+        bakeTable();
+        if ((state === 'play' || state === 'win') && IMG) layoutRound(true);
+      }
+
+      /* -------------------- the cut -------------------- */
+      function ptsH(E, k, c) { return eAbs(E, c * CW, (k + 1) * CH, (c + 1) * CW, (k + 1) * CH, 0, 1, KS); }
+      function ptsV(E, r, k) { return eAbs(E, (k + 1) * CW, r * CH, (k + 1) * CW, (r + 1) * CH, 1, 0, KS); }
+      function piecePath(r, c) {
+        var P = new Path2D(), x0 = c * CW, y0 = r * CH, x1 = x0 + CW, y1 = y0 + CH;
+        P.moveTo(x0, y0);
+        if (r === 0) P.lineTo(x1, y0); else curveP(P, ptsH(EH[r - 1][c], r - 1, c), false);
+        if (c === C - 1) P.lineTo(x1, y1); else curveP(P, ptsV(EV[r][c], r, c), false);
+        if (r === R - 1) P.lineTo(x0, y1); else curveP(P, ptsH(EH[r][c], r, c), true);
+        if (c === 0) P.lineTo(x0, y0); else curveP(P, ptsV(EV[r][c - 1], r, c - 1), true);
+        P.closePath();
+        return P;
+      }
+      /* render ONE piece to its own little canvas (clip + photo + bevel + outline) and bake
+         its soft drop shadow into a second tiny canvas. The rAF loop only drawImage()s these
+         — it never clips, never strokes a Path2D, never uses ctx.shadowBlur. */
+      function bakePiece(p) {
+        var pw2 = CW + OV * 2, ph3 = CH + OV * 2;
+        var d = document.createElement('canvas');
+        d.width = Math.max(2, Math.round(pw2 * DPR)); d.height = Math.max(2, Math.round(ph3 * DPR));
+        var g = d.getContext('2d');
+        g.setTransform(DPR, 0, 0, DPR, 0, 0);
+        g.translate(OV - p.c * CW, OV - p.r * CH);
+        g.save();
+        g.clip(p.path);
+        g.drawImage(photoFit, 0, 0, photoFit.width, photoFit.height, 0, 0, BD.w, BD.h);
+        g.lineWidth = 2.6;
+        g.strokeStyle = 'rgba(255,255,255,0.4)';
+        g.save(); g.translate(0.9, 1.1); g.stroke(p.path); g.restore();
+        g.strokeStyle = 'rgba(0,0,0,0.3)';
+        g.save(); g.translate(-0.9, -1.1); g.stroke(p.path); g.restore();
+        g.restore();
+        g.lineWidth = 1.25; g.strokeStyle = 'rgba(26,16,8,0.88)'; g.stroke(p.path);
+        p.cv = d; p.dw = pw2; p.dh = ph3;
+        var M = 8, s = document.createElement('canvas');
+        s.width = Math.max(2, Math.round(pw2 + M * 2)); s.height = Math.max(2, Math.round(ph3 + M * 2));
+        var sg = s.getContext('2d');
+        sg.translate(M + OV - p.c * CW - 4000, M + OV - p.r * CH);
+        sg.shadowColor = 'rgba(0,0,0,1)'; sg.shadowBlur = 5; sg.shadowOffsetX = 4000; sg.shadowOffsetY = 0;
+        sg.fillStyle = '#000'; sg.fill(p.path);
+        p.sh = s; p.shm = M; p.shw = pw2 + M * 2; p.shh = ph3 + M * 2;
+      }
+      function layoutRound(keep) {
+        var oldPF = { x: PF.x, y: PF.y, w: PF.w, h: PF.h }, fr = null, i, p;
+        if (keep) fr = pieces.map(function (q) { return [(q.x - oldPF.x) / oldPF.w, (q.y - oldPF.y) / oldPF.h]; });
+        PF.x = 6; PF.y = HUDH + 4; PF.w = W - 12; PF.h = H - PF.y - 8;
+        var bw = PF.w - 18, bh = Math.max(70, PF.h * 0.55 - 8);
+        var a = IMG.width / IMG.height, w2 = bw, h2 = w2 / a;
+        if (h2 > bh) { h2 = bh; w2 = h2 * a; }
+        if (w2 < 70) { w2 = 70; h2 = w2 / a; }
+        BD = { x: Math.round(PF.x + (PF.w - w2) / 2), y: Math.round(PF.y + 10), w: Math.round(w2), h: Math.round(h2) };
+        CW = BD.w / C; CH = BD.h / R; KS = Math.min(CW, CH);
+        OV = Math.ceil(Math.max(CW, CH) * 0.34) + 2;
+        snapR = Math.max(14, KS * 0.22 + 10);
+        photoFit = document.createElement('canvas');
+        photoFit.width = Math.max(2, Math.round(BD.w * DPR)); photoFit.height = Math.max(2, Math.round(BD.h * DPR));
+        photoFit.getContext('2d').drawImage(IMG, 0, 0, photoFit.width, photoFit.height);
+        for (i = 0; i < pieces.length; i++) {
+          p = pieces[i];
+          p.hx = BD.x + p.c * CW; p.hy = BD.y + p.r * CH;
+          p.path = piecePath(p.r, p.c);
+          bakePiece(p);
+          if (keep) {
+            if (p.locked) { p.x = p.hx; p.y = p.hy; }
+            else { p.x = PF.x + fr[i][0] * PF.w; p.y = PF.y + fr[i][1] * PF.h; wallClamp(p, 0); }
+            p.vx = p.vy = 0; p.snapT = -1;
+          }
+        }
+        drag = null;
+      }
+      function wallClamp(p, rest) {
+        var x0 = PF.x + 2, x1 = PF.x + PF.w - CW - 2, y0 = PF.y + 2, y1 = PF.y + PF.h - CH - 2;
+        if (x1 < x0) x1 = x0; if (y1 < y0) y1 = y0;
+        if (p.x < x0) { p.x = x0; if (p.vx < 0) p.vx *= -rest; }
+        if (p.x > x1) { p.x = x1; if (p.vx > 0) p.vx *= -rest; }
+        if (p.y < y0) { p.y = y0; if (p.vy < 0) p.vy *= -rest; }
+        if (p.y > y1) { p.y = y1; if (p.vy > 0) p.vy *= -rest; }
+      }
+      /* cheap circle-vs-circle separation (a toy, not Box2D) */
+      function relaxAll(iters, hard) {
+        var n = pieces.length, it, i, j, a, b, dx, dy, dd, md, push;
+        md = Math.max(CW, CH) * 1.04 * 0.86;
+        for (it = 0; it < iters; it++) {
+          for (i = 0; i < n; i++) {
+            a = pieces[i];
+            if (a.locked || (drag && drag.p === a)) continue;
+            for (j = i + 1; j < n; j++) {
+              b = pieces[j];
+              if (b.locked || (drag && drag.p === b)) continue;
+              dx = b.x - a.x; dy = b.y - a.y;
+              dd = dx * dx + dy * dy;
+              if (dd >= md * md) continue;
+              dd = Math.sqrt(dd) || 0.001;
+              push = (md - dd) * 0.5 * 0.5;
+              dx /= dd; dy /= dd;
+              a.x -= dx * push; a.y -= dy * push;
+              b.x += dx * push; b.y += dy * push;
+            }
+            wallClamp(a, hard ? 0 : 0.35);
+          }
+        }
+      }
+      function scatter() {
+        var i, p, n = pieces.length, j, t2;
+        var topY = BD.y + BD.h + 16;
+        var ax0 = PF.x + 4, ax1 = Math.max(ax0 + 1, PF.x + PF.w - CW - 4);
+        var ay1 = Math.max(PF.y + 4, PF.y + PF.h - CH - 6);
+        var ay0 = Math.min(topY, ay1);
+        for (i = 0; i < n; i++) {
+          p = pieces[i];
+          p.x = ax0 + Math.random() * (ax1 - ax0);
+          p.y = ay0 + Math.random() * Math.max(1, ay1 - ay0);
+          p.vx = p.vy = 0; p.rot = rj(0.12); p.rotV = 0; p.snapT = -1;
+        }
+        relaxAll(8, true);
+        for (i = n - 1; i > 0; i--) { j = (Math.random() * (i + 1)) | 0; t2 = zord[i]; zord[i] = zord[j]; zord[j] = t2; }
+      }
+      function startRound(src, srcKey, srcKind) {
+        IMG = src; curKey = (srcKey === undefined) ? null : srcKey; curSrc = srcKind;
+        var d = DIFFS[diffN], r, c;
+        if (IMG.width >= IMG.height) { R = d[0]; C = d[1]; } else { R = d[1]; C = d[0]; }
+        EH = []; for (r = 0; r < R - 1; r++) { EH[r] = []; for (c = 0; c < C; c++) EH[r][c] = mkEdge(); }
+        EV = []; for (r = 0; r < R; r++) { EV[r] = []; for (c = 0; c < C - 1; c++) EV[r][c] = mkEdge(); }
+        pieces = []; zord = []; placed = 0;
+        for (r = 0; r < R; r++) for (c = 0; c < C; c++) {
+          pieces.push({ i: pieces.length, r: r, c: c, x: 0, y: 0, vx: 0, vy: 0, rot: 0, rotV: 0,
+            locked: false, snapT: -1, sx: 0, sy: 0, hx: 0, hy: 0, cv: null, sh: null, path: null, dw: 0, dh: 0, shm: 0, shw: 0, shh: 0 });
+          zord.push(pieces.length - 1);
+        }
+        layoutRound(false);
+        scatter();
+        playT = 0; lastSec = -1; winK = 0; confetti.length = 0; jiggleT = 0; sepT = 0; drag = null; liftK = 0;
+        state = 'play';
+        elStart.classList.add('hidden'); elWin.classList.add('hidden'); busy(false);
+        hud(); syncShuf();
+      }
+      function busy(onF, txt) {
+        elBusy.classList.toggle('on', !!onF);
+        if (txt) elBusyTxt.textContent = txt;
+      }
+
+      /* -------------------- round sources -------------------- */
+      function getDogs() {
+        if (!dogsCv) {
+          dogsCv = document.createElement('canvas'); dogsCv.width = 1120; dogsCv.height = 840;
+          drawDogsArt(dogsCv.getContext('2d'), 1120, 840);
+        }
+        return dogsCv;
+      }
+      function startDogs() { startRound(getDogs(), null, 'dogs'); }
+      function startFromBlob(blob, key) {
+        busy(true, '✂️ cutting…');
+        decodeAny(blob).then(function (im) {
+          if (destroyed) { if (im && im.close) { try { im.close(); } catch (e) {} } return; }
+          startRound(toCanvas(im), key, 'photo');
+        }).catch(function () {
+          if (destroyed) return;
+          busy(false); toast('😵 That photo would not open'); startDogs();
+        });
+      }
+      function startNext(avoidCur) {
+        busy(true, '🎲 picking a photo…');
+        Stash.pick(avoidCur ? curKey : null).then(function (r) {
+          if (destroyed) return;
+          if (r && r.blob) startFromBlob(r.blob, r.key);
+          else { startDogs(); if (!stashN) toast('🐶 No photos yet — here are the dogs'); }
+        });
+      }
+
+      /* -------------------- stash UI -------------------- */
+      function refreshStash() {
+        Stash.count().then(function (n) {
+          if (destroyed) return;
+          stashN = n; stashPersist = Stash.persisted();
+          var t;
+          if (!n) { t = 'No photos saved yet — totally optional'; elStash.classList.remove('warn'); }
+          else if (stashPersist) { t = '✓ ' + n + ' photo' + (n === 1 ? '' : 's') + ' saved (on this device only)'; elStash.classList.remove('warn'); }
+          else { t = '⚠️ ' + n + ' photo' + (n === 1 ? '' : 's') + ' ready — but this page would not let me keep them for next time'; elStash.classList.add('warn'); }
+          elStash.textContent = t;
+          elClear.style.display = n ? '' : 'none';
+          elGo.textContent = n ? '▶ START  (random photo)' : '▶ START  (the dogs 🐶)';
+        });
+      }
+
+      /* -------------------- motion: tilt + shake -------------------- */
+      var motionState = 'idle', motionAttached = false, motionGot = false, probeTm = 0, dbgForce = false;
+      var gLP = { x: 0, y: 0, z: 0, ok: false }, zSign = 1, fX = 0, fY = 0;
+      var spikes = [], lastScr = -1e9, lastBtnScr = -1e9;
+      function motionActive() { return motionState === 'on' || dbgForce; }
+      function setMState(s, msg) {
+        motionState = s;
+        var T = {
+          idle: '📱 Enable Tilt & Shake',
+          requesting: '📱 asking…',
+          on: '📱 ✓ Tilt & shake ON — tap to turn off',
+          unsupported: '📱 No motion sensors in this browser — use 🔀 Shuffle',
+          denied: '📱 Motion permission denied — use 🔀 Shuffle (or check Settings ▸ Safari ▸ Motion)',
+          blocked: '📱 Motion is blocked inside this page’s frame — use 🔀 Shuffle. (Open the file directly to get tilt.)',
+          off: '📱 Tilt is off — tap to enable'
+        };
+        elTilt.setAttribute('data-mstate', s);
+        elTilt.textContent = T[s] || T.idle;
+        if (msg) toast(msg);
+        syncShuf();
+      }
+      function syncShuf() { elShuf.style.display = (motionState === 'on') ? 'none' : ''; }
+      function feedMotion(ax, ay, az) {
+        if (!gLP.ok) { gLP.x = ax; gLP.y = ay; gLP.z = az; gLP.ok = true; }
+        var K = 0.85;
+        gLP.x = gLP.x * K + ax * (1 - K); gLP.y = gLP.y * K + ay * (1 - K); gLP.z = gLP.z * K + az * (1 - K);
+        /* the W3C convention is "reaction" (flat face-up => z = +9.8); some stacks report the
+           raw gravity vector (z = -9.8). The dominant low-passed z tells us which, so the tray
+           always tilts the way the player expects. */
+        if (Math.abs(gLP.z) > 4) zSign = gLP.z >= 0 ? 1 : -1;
+        var fx0 = -gLP.x * zSign, fy0 = gLP.y * zSign, ang = 0;
+        try {
+          if (screen.orientation && typeof screen.orientation.angle === 'number') ang = screen.orientation.angle;
+          else if (typeof window.orientation === 'number') ang = window.orientation;
+        } catch (e) {}
+        var rd = ang * Math.PI / 180, cs = Math.cos(rd), sn = Math.sin(rd);
+        fX = fx0 * cs + fy0 * sn;
+        fY = -fx0 * sn + fy0 * cs;
+        var mag = Math.sqrt(ax * ax + ay * ay + az * az);
+        var gm = Math.sqrt(gLP.x * gLP.x + gLP.y * gLP.y + gLP.z * gLP.z);
+        var hp = Math.abs(mag - gm), now = nowMs();
+        if (hp > 4.6) {
+          spikes.push(now);
+          while (spikes.length && now - spikes[0] > 520) spikes.shift();
+          if (spikes.length >= 3 && now - lastScr > 1500) { lastScr = now; spikes.length = 0; scramble('shake'); }
+        }
+      }
+      function onMotion(e) {
+        var a = e && e.accelerationIncludingGravity;
+        if (!a || a.x === null || a.x === undefined) return;
+        if (!motionGot) {
+          motionGot = true;
+          if (probeTm) { clearTimeout(probeTm); probeTm = 0; }
+          if (motionState !== 'on') setMState('on', '📱 Tilt is ON — it’s a tray now');
+        }
+        feedMotion(a.x || 0, a.y || 0, a.z || 0);
+      }
+      function attachMotion() { if (motionAttached) return; motionAttached = true; on(window, 'devicemotion', onMotion); }
+      function detachMotion() {
+        if (!motionAttached) return;
+        motionAttached = false;
+        window.removeEventListener('devicemotion', onMotion);
+        for (var i = L.length - 1; i >= 0; i--) if (L[i][1] === 'devicemotion') L.splice(i, 1);
+      }
+      function askMotion() {
+        if (motionState === 'on') { detachMotion(); motionGot = false; setMState('off'); return; }
+        if (typeof DeviceMotionEvent === 'undefined') { setMState('unsupported'); return; }
+        setMState('requesting');
+        var p;
+        /* iOS 13+: must be called synchronously from this user gesture */
+        if (typeof DeviceMotionEvent.requestPermission === 'function') {
+          try { p = DeviceMotionEvent.requestPermission(); } catch (e) { p = Promise.reject(e); }
+        } else p = Promise.resolve('granted');
+        if (!p || !p.then) p = Promise.resolve('granted');
+        /* the orientation permission too, while we still have the gesture */
+        try {
+          if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+            var q = DeviceOrientationEvent.requestPermission();
+            if (q && q.catch) q.catch(function () {});
+          }
+        } catch (e2) {}
+        p.then(function (r) {
+          if (destroyed) return;
+          if (r !== 'granted') { setMState('denied'); return; }
+          motionGot = false;
+          attachMotion();
+          probeTm = setTimeout(function () {
+            probeTm = 0;
+            if (destroyed || motionGot) return;
+            detachMotion();
+            setMState('blocked');
+          }, 1500);
+        }, function () { if (!destroyed) setMState('denied'); });
+      }
+      function scramble(why) {
+        if (state !== 'play') return;
+        var now = nowMs();
+        if (why === 'btn' && now - lastBtnScr < 350) return;
+        lastBtnScr = now;
+        var i, p, a, m;
+        for (i = 0; i < pieces.length; i++) {
+          p = pieces[i];
+          if (p.locked || (drag && drag.p === p)) continue;
+          a = Math.random() * TAU; m = 620 + Math.random() * 720;
+          p.vx += Math.cos(a) * m; p.vy += Math.sin(a) * m;
+          p.rotV += rj(10);
+        }
+        sepT = 1.4; jiggleT = 0.45;
+        sWhoosh(); vib([12, 30, 12]);
+        toast('🥤 Shaken!');
+      }
+
+      /* -------------------- drag -------------------- */
+      function evPos(e) { var rc = cv.getBoundingClientRect(); return { x: e.clientX - rc.left, y: e.clientY - rc.top }; }
+      function pickAt(x, y) {
+        var k, p, loose = null, lx, ly;
+        for (k = zord.length - 1; k >= 0; k--) {
+          p = pieces[zord[k]];
+          if (p.locked) continue;
+          if (x < p.x - OV - 6 || x > p.x + CW + OV + 6 || y < p.y - OV - 6 || y > p.y + CH + OV + 6) continue;
+          if (!loose) loose = p;
+          lx = x - p.x + p.c * CW; ly = y - p.y + p.r * CH;
+          var hit = false;
+          try { hit = hitCtx.isPointInPath(p.path, lx, ly); } catch (e) { hit = true; }
+          if (hit) return p;
+        }
+        return loose;
+      }
+      function endDrag(cancel) {
+        if (!drag) return;
+        var D = drag, p = D.p; drag = null;
+        if (state !== 'play' || p.locked) return;
+        var dd = Math.sqrt((p.x - p.hx) * (p.x - p.hx) + (p.y - p.hy) * (p.y - p.hy));
+        if (!cancel && dd <= snapR) { lockPiece(p, true); return; }
+        var sv = Math.sqrt(D.vx * D.vx + D.vy * D.vy);
+        if (sv > 1500) { D.vx *= 1500 / sv; D.vy *= 1500 / sv; }
+        p.vx = D.vx * 0.55; p.vy = D.vy * 0.55;
+        p.rotV += rj(4);
+        wallClamp(p, 0.35);
+        sDrop();
+      }
+      on(cv, 'pointerdown', function (e) {
+        if (state !== 'play' || drag) return;
+        e.preventDefault();
+        var P = evPos(e), p = pickAt(P.x, P.y);
+        if (!p) return;
+        var k = zord.indexOf(p.i); if (k >= 0) { zord.splice(k, 1); zord.push(p.i); }
+        drag = { p: p, id: e.pointerId, dx: P.x - p.x, dy: P.y - p.y, lt: nowMs(), vx: 0, vy: 0 };
+        p.vx = p.vy = 0; liftK = 0;
+        try { cv.setPointerCapture(e.pointerId); } catch (e2) {}
+        sPick2();
+      });
+      on(cv, 'pointermove', function (e) {
+        if (!drag || e.pointerId !== drag.id || state !== 'play') return;
+        var P = evPos(e), t = nowMs(), dt2 = Math.max(0.004, (t - drag.lt) / 1000);
+        var nx = P.x - drag.dx, ny = P.y - drag.dy;
+        var vx = (nx - drag.p.x) / dt2, vy = (ny - drag.p.y) / dt2;
+        drag.vx = drag.vx * 0.55 + vx * 0.45; drag.vy = drag.vy * 0.55 + vy * 0.45;
+        drag.p.x = nx; drag.p.y = ny; drag.lt = t;
+      });
+      on(cv, 'pointerup', function (e) { if (drag && e.pointerId === drag.id) endDrag(false); });
+      on(cv, 'pointercancel', function (e) { if (drag && e.pointerId === drag.id) endDrag(true); });
+      on(cv, 'touchmove', function (e) { e.preventDefault(); }, { passive: false });
+      on(cv, 'contextmenu', function (e) { e.preventDefault(); });
+      function lockPiece(p, anim) {
+        if (p.locked) return;
+        p.locked = true; p.vx = p.vy = 0; p.rotV = 0;
+        if (drag && drag.p === p) drag = null;
+        if (anim) { p.snapT = 0; p.sx = p.x; p.sy = p.y; }
+        else { p.snapT = -1; p.x = p.hx; p.y = p.hy; p.rot = 0; }
+        var k = zord.indexOf(p.i); if (k >= 0) { zord.splice(k, 1); zord.unshift(p.i); }
+        placed++;
+        sSnap(); vib(10);
+        hud();
+        if (placed >= pieces.length) doWin();
+      }
+
+      /* -------------------- win -------------------- */
+      function fmtT(s) { var m = (s / 60) | 0, q = Math.floor(s % 60); return m + ':' + (q < 10 ? '0' : '') + q; }
+      function hud() { elCount.textContent = placed + '/' + pieces.length; elTime.textContent = fmtT(playT); }
+      function burst() {
+        var n = 90, i, cx2 = BD.x + BD.w / 2, cy2 = BD.y + BD.h / 2;
+        var cols = ['#ffd43b', '#ff6b6b', '#5c7cfa', '#51cf66', '#ff922b', '#e599f7'];
+        for (i = 0; i < n; i++) {
+          var a = Math.random() * TAU, sp = 240 + Math.random() * 620;
+          confetti.push({ x: cx2 + rj(BD.w * 0.3), y: cy2 + rj(BD.h * 0.25),
+            vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 280, r: Math.random() * TAU, vr: rj(16),
+            w: 5 + Math.random() * 6, h: 3 + Math.random() * 5,
+            col: cols[(Math.random() * cols.length) | 0], t: 0, life: 1.5 + Math.random() * 0.8 });
+        }
+      }
+      function doWin() {
+        state = 'win'; winK = 0; drag = null;
+        var secs = Math.max(1, Math.round(playT)), key = 'snap_best_' + diffN;
+        var prev = parseInt(api.load(key) || '0', 10) || 0;
+        var nb = (!prev || secs < prev);
+        if (nb) api.save(key, secs);
+        $('snjWTime').textContent = fmtT(secs);
+        $('snjWPc').textContent = String(pieces.length);
+        $('snjWBest').textContent = fmtT(nb ? secs : prev);
+        $('snjNB').textContent = nb ? '★ NEW BEST! ★' : '';
+        sWin(); vib([20, 40, 20]);
+        burst();
+        setTimeout(function () { if (!destroyed && state === 'win') elWin.classList.remove('hidden'); }, 850);
+      }
+
+      /* -------------------- sim + render -------------------- */
+      function step(dt) {
+        var i, p, f = Math.pow(0.92, dt * 60), VM = 1600;
+        var mo = motionActive(), ax = mo ? fX * 460 : 0, ay = mo ? fY * 460 : 0;
+        for (i = 0; i < pieces.length; i++) {
+          p = pieces[i];
+          if (p.snapT >= 0) {           /* settle into the slot */
+            p.snapT += dt;
+            var u = Math.min(1, p.snapT / 0.13), ee = 1 - (1 - u) * (1 - u) * (1 - u);
+            p.x = p.sx + (p.hx - p.sx) * ee; p.y = p.sy + (p.hy - p.sy) * ee; p.rot *= (1 - u);
+            if (u >= 1) { p.snapT = -1; p.x = p.hx; p.y = p.hy; p.rot = 0; }
+            continue;
+          }
+          if (p.locked) continue;
+          if (drag && drag.p === p) { p.rot *= Math.pow(0.004, dt); continue; }
+          p.vx = (p.vx + ax * dt) * f; p.vy = (p.vy + ay * dt) * f;
+          var sp = p.vx * p.vx + p.vy * p.vy;
+          if (sp > VM * VM) { sp = VM / Math.sqrt(sp); p.vx *= sp; p.vy *= sp; }
+          p.x += p.vx * dt; p.y += p.vy * dt;
+          p.rot += p.rotV * dt; p.rotV *= f;
+          p.rot *= Math.pow(0.08, dt);
+          if (p.rot > 0.21) p.rot = 0.21; else if (p.rot < -0.21) p.rot = -0.21;
+          wallClamp(p, 0.35);
+        }
+        if (sepT > 0) sepT -= dt;
+        if (mo || sepT > 0) relaxAll(2, false);
+        if (jiggleT > 0) jiggleT -= dt;
+      }
+      function stepFx(dt) {
+        for (var i = confetti.length - 1; i >= 0; i--) {
+          var f = confetti[i];
+          f.t += dt; f.vy += 900 * dt; f.vx *= Math.pow(0.55, dt);
+          f.x += f.vx * dt; f.y += f.vy * dt; f.r += f.vr * dt;
+          if (f.t > f.life || f.y > H + 30) confetti.splice(i, 1);
+        }
+      }
+      function drawPiece(c, p, lift) {
+        var lk = lift ? liftK : 0;
+        var dx2 = p.x - OV, dy2 = p.y - OV - lk * 26, sc = 1 + 0.06 * lk;
+        if (!p.locked || p.snapT >= 0) {
+          c.globalAlpha = 0.32 + lk * 0.12;
+          c.drawImage(p.sh, dx2 - p.shm + 1 + lk * 3, dy2 - p.shm + 3 + lk * 8, p.shw * sc, p.shh * sc);
+          c.globalAlpha = 1;
+        }
+        if (p.rot || lk) {
+          c.save();
+          c.translate(p.x + CW / 2, p.y - lk * 26 + CH / 2);
+          c.rotate(p.rot); c.scale(sc, sc);
+          c.drawImage(p.cv, -(CW / 2 + OV), -(CH / 2 + OV), p.dw, p.dh);
+          c.restore();
+        } else c.drawImage(p.cv, dx2, dy2, p.dw, p.dh);
+      }
+      function draw() {
+        var c = ctx, i, p;
+        c.setTransform(DPR, 0, 0, DPR, 0, 0);
+        if (jiggleT > 0) c.translate(Math.sin(gt * 67) * jiggleT * 9, Math.cos(gt * 53) * jiggleT * 6);
+        c.drawImage(bgCv, 0, 0, bgCv.width, bgCv.height, 0, 0, W, H);
+        if (state === 'pick' || !pieces.length || !photoFit) { c.setTransform(DPR, 0, 0, DPR, 0, 0); return; }
+        /* the board + the 12% ghost guide */
+        c.fillStyle = 'rgba(0,0,0,0.36)';
+        rr(c, BD.x - 7, BD.y - 7, BD.w + 14, BD.h + 14, 14); c.fill();
+        c.strokeStyle = 'rgba(255,228,180,0.22)'; c.lineWidth = 2;
+        rr(c, BD.x - 7, BD.y - 7, BD.w + 14, BD.h + 14, 14); c.stroke();
+        c.globalAlpha = (state === 'win') ? (0.12 + 0.88 * winK) : 0.12;
+        c.drawImage(photoFit, 0, 0, photoFit.width, photoFit.height, BD.x, BD.y, BD.w, BD.h);
+        c.globalAlpha = 1;
+        for (i = 0; i < zord.length; i++) {
+          p = pieces[zord[i]];
+          if (drag && drag.p === p) continue;
+          drawPiece(c, p, 0);
+        }
+        if (drag) drawPiece(c, drag.p, 1);
+        if (state === 'win' && winK > 0) {
+          c.globalAlpha = winK;
+          c.drawImage(photoFit, 0, 0, photoFit.width, photoFit.height, BD.x, BD.y, BD.w, BD.h);
+          c.globalAlpha = 1;
+          if (winK < 0.45) {
+            c.globalAlpha = (1 - winK / 0.45) * 0.55;
+            c.fillStyle = '#fff'; c.fillRect(BD.x, BD.y, BD.w, BD.h); c.globalAlpha = 1;
+          }
+        }
+        for (i = 0; i < confetti.length; i++) {
+          var f = confetti[i], al = clamp(1.6 - (f.t / f.life) * 1.6, 0, 1);
+          c.save(); c.globalAlpha = al; c.translate(f.x, f.y); c.rotate(f.r);
+          c.fillStyle = f.col; c.fillRect(-f.w / 2, -f.h / 2, f.w, f.h * (0.4 + Math.abs(Math.sin(f.r * 2)) * 0.8));
+          c.restore();
+        }
+        c.globalAlpha = 1;
+        c.setTransform(DPR, 0, 0, DPR, 0, 0);
+      }
+      function frame(ts) {
+        if (destroyed) return;
+        rafId = requestAnimationFrame(frame);
+        if (!last) { last = ts; return; }
+        var dms = ts - last, dt = Math.min(0.05, dms / 1000);
+        last = ts;
+        if (document.hidden) { last = 0; return; }
+        frameLog.push([ts, dms]);
+        while (frameLog.length && ts - frameLog[0][0] > 3000) frameLog.shift();
+        var mx = 0, q;
+        for (q = 0; q < frameLog.length; q++) if (frameLog[q][1] > mx) mx = frameLog[q][1];
+        window.__BG_DEBUG.snapMaxFrameMs = mx;
+        gt += dt;
+        liftK += (((drag && state === 'play') ? 1 : 0) - liftK) * Math.min(1, dt * 13);
+        if (state === 'play') { playT += dt; step(dt); }
+        else if (state === 'win') { winK = Math.min(1, winK + dt / 0.9); stepFx(dt); if (jiggleT > 0) jiggleT -= dt; }
+        var s2 = Math.floor(playT);
+        if (s2 !== lastSec) { lastSec = s2; elTime.textContent = fmtT(playT); }
+        draw();
+      }
+
+      /* -------------------- UI wiring -------------------- */
+      function toMenu() {
+        state = 'pick'; drag = null; confetti.length = 0;
+        elWin.classList.add('hidden'); elStart.classList.remove('hidden');
+        refreshStash();
+      }
+      function selDiff(n) {
+        diffN = n; api.save('snap_diff', n);
+        var ids = [12, 24, 48], j;
+        for (j = 0; j < 3; j++) $('snjD' + ids[j]).classList.toggle('sel', ids[j] === n);
+      }
+      on($('snjPick'), 'click', function () {
+        try { fileIn.click(); } catch (e) { toast('😕 Could not open the photo picker'); }
+      });
+      on(fileIn, 'change', function () {
+        var fl = fileIn.files;
+        if (!fl || !fl.length) return;
+        var nTot = Math.min(fl.length, MAX_FILES);
+        if (fl.length > MAX_FILES) toast('📷 Taking the first ' + MAX_FILES);
+        busy(true, '📷 saving 0/' + nTot + '…');
+        importFiles(fl, function (i2, n2) { if (!destroyed) busy(true, '📷 saving ' + i2 + '/' + n2 + '…'); })
+          .then(function (blobs) {
+            try { fileIn.value = ''; } catch (e) {}
+            if (destroyed) return;
+            if (!blobs.length) { busy(false); toast('😕 None of those opened as images'); return; }
+            return Stash.add(blobs).then(function (r2) {
+              if (destroyed) return;
+              busy(false);
+              stashN = r2.n; stashPersist = r2.persisted;
+              refreshStash();
+              if (r2.persisted) toast('✓ ' + blobs.length + ' photo' + (blobs.length === 1 ? '' : 's') + ' saved (on this device only)');
+              else toast('✓ ready for this session — storage is blocked here, so they won’t stick around');
+            });
+          })
+          .catch(function () { if (!destroyed) { busy(false); toast('😵 Could not read those photos'); } });
+      });
+      on($('snjDogs'), 'click', function () { startDogs(); });
+      on(elGo, 'click', function () { if (stashN > 0) startNext(false); else startDogs(); });
+      on(elTilt, 'click', function () { askMotion(); });
+      on(elClear, 'click', function () {
+        busy(true, '🗑 removing…');
+        Stash.clear().then(function () {
+          if (destroyed) return;
+          busy(false); stashN = 0; curKey = null; refreshStash();
+          toast('🗑 All photos removed from this device');
+        });
+      });
+      on($('snjD12'), 'click', function () { selDiff(12); });
+      on($('snjD24'), 'click', function () { selDiff(24); });
+      on($('snjD48'), 'click', function () { selDiff(48); });
+      on($('snjBack'), 'click', function () { toMenu(); });
+      on(elShuf, 'click', function () { scramble('btn'); });
+      on($('snjNext'), 'click', function () { if (state !== 'pick') startNext(true); });
+      on($('snjMute'), 'click', function () { api.audio.toggle(); });
+      on($('snjAgain'), 'click', function () { if (IMG) startRound(IMG, curKey, curSrc); });
+      on($('snjNew'), 'click', function () { startNext(true); });
+      on($('snjHome'), 'click', function () { api.exit(); });
+      on(document, 'visibilitychange', function () {
+        if (!document.hidden) last = 0;
+        if (api.audio.ctx && !document.hidden && api.audio.ctx.state !== 'running') {
+          try { var pr = api.audio.ctx.resume(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+        }
+      });
+      on(window, 'resize', resize);
+      on(window, 'orientationchange', function () { setTimeout(function () { if (!destroyed) resize(); }, 140); });
+      if (window.visualViewport) on(window.visualViewport, 'resize', resize);
+
+      /* -------------------- debug / test surface -------------------- */
+      var DBG = {};
+      try {
+        Object.defineProperties(DBG, {
+          pieces: { enumerable: true, configurable: true, get: function () {
+            return pieces.map(function (p) { return { id: p.i, x: p.x, y: p.y, locked: p.locked, cx: p.hx, cy: p.hy }; }); } },
+          locked: { enumerable: true, configurable: true, get: function () { return placed; } },
+          total: { enumerable: true, configurable: true, get: function () { return pieces.length; } },
+          state: { enumerable: true, configurable: true, get: function () { return state; } },
+          sfxCount: { enumerable: true, configurable: true, get: function () { return sfxCnt; } },
+          source: { enumerable: true, configurable: true, get: function () { return curSrc; } },
+          stash: { enumerable: true, configurable: true, get: function () { return stashN; } },
+          persisted: { enumerable: true, configurable: true, get: function () { return stashPersist; } },
+          motion: { enumerable: true, configurable: true, get: function () { return motionState; } },
+          grid: { enumerable: true, configurable: true, get: function () {
+            return { r: R, c: C, cw: CW, ch: CH, ov: OV, snapR: snapR, board: { x: BD.x, y: BD.y, w: BD.w, h: BD.h }, pf: { x: PF.x, y: PF.y, w: PF.w, h: PF.h } }; } }
+        });
+      } catch (e) {}
+      window.__BG_DEBUG.snap = DBG;
+      window.__BG_DEBUG.snapPlace = function (i) { var p = pieces[i]; if (p && !p.locked && state === 'play') lockPiece(p, false); };
+      window.__BG_DEBUG.snapScramble = function () { scramble('dbg'); };
+      window.__BG_DEBUG.snapMotion = function (x, y, z) { dbgForce = true; feedMotion(x || 0, y || 0, z || 0); };
+      window.__BG_DEBUG.snapRaise = function (i) { var k = zord.indexOf(i); if (k >= 0) { zord.splice(k, 1); zord.push(i); } };
+      window.__BG_DEBUG.snapMaxFrameMs = 0;
+
+      /* -------------------- boot -------------------- */
+      ensureBus();
+      resize();
+      selDiff(diffN);
+      if (typeof DeviceMotionEvent === 'undefined') setMState('unsupported'); else setMState('idle');
+      $('snjMute').textContent = api.audio.muted ? '🔇' : '🔊';
+      refreshStash();
+      window.__BG_DEBUG.rafLoops++;
+      rafId = requestAnimationFrame(frame);
+
+      /* -------------------- teardown -------------------- */
+      function destroy() {
+        if (destroyed) return;
+        destroyed = true;
+        cancelAnimationFrame(rafId);
+        window.__BG_DEBUG.rafLoops--;
+        if (probeTm) { clearTimeout(probeTm); probeTm = 0; }
+        for (var i = 0; i < L.length; i++) { try { L[i][0].removeEventListener(L[i][1], L[i][2], L[i][3]); } catch (e) {} }
+        L.length = 0;
+        motionAttached = false;
+        if (bus) { try { bus.disconnect(); } catch (e) {} }
+        bus = null; NB = null; AC = null;
+        pieces.length = 0; zord.length = 0; confetti.length = 0; frameLog.length = 0;
+        IMG = null; photoFit = null; dogsCv = null; bgCv = null; drag = null; EH = null; EV = null;
+        try {
+          delete window.__BG_DEBUG.snap; delete window.__BG_DEBUG.snapPlace; delete window.__BG_DEBUG.snapScramble;
+          delete window.__BG_DEBUG.snapMotion; delete window.__BG_DEBUG.snapRaise; delete window.__BG_DEBUG.snapMaxFrameMs;
+        } catch (e2) {
+          window.__BG_DEBUG.snap = void 0; window.__BG_DEBUG.snapPlace = void 0; window.__BG_DEBUG.snapScramble = void 0;
+          window.__BG_DEBUG.snapMotion = void 0; window.__BG_DEBUG.snapRaise = void 0; window.__BG_DEBUG.snapMaxFrameMs = void 0;
+        }
+        root.style.removeProperty('--shudh');
+        root.classList.remove('snj');
+        root.innerHTML = '';
+      }
+      return { destroy: destroy };
+    }
+  });
+})();
+
+
+/* ##########################################################################################
    LOCKED "COMING SOON" SLOTS
    ########################################################################################## */
 (function () {
@@ -2966,13 +4417,7 @@ window.BusGames = BusGames;
       c.restore();
     };
   }
-  BusGames.register({
-    id: 'slot-2', locked: true,
-    title: '???',
-    blurb: 'Next bus ride',
-    sub: '🔒 Still in the shop',
-    drawThumb: lockedThumb(1, '?')
-  });
+  /* slot-2 became GAME #2 (Snapshot Jigsaw) in v1.4 — exactly one locked card remains */
   BusGames.register({
     id: 'slot-3', locked: true,
     title: 'Your idea here',

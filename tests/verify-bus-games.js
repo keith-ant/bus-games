@@ -37,8 +37,9 @@ function fail(msg) { console.error('FAIL: ' + msg); process.exitCode = 1; }
   if (d.rafLoops !== 1) fail('expected 1 rAF loop on home, got ' + d.rafLoops);
   const cardVisible = await page.locator('[data-id="junie-poop-patrol"]').isVisible();
   if (!cardVisible) fail('Junie card not visible');
+  /* v1.4: game #2 (Snapshot Jigsaw) replaced one "coming soon" slot — 2 real + 1 locked */
   const lockedCount = await page.locator('.gcard.locked').count();
-  if (lockedCount !== 2) fail('expected 2 locked cards, got ' + lockedCount);
+  if (lockedCount !== 1) fail('expected 1 locked card, got ' + lockedCount);
   await page.screenshot({ path: path.join(OUT, 'bus-home.png') });
   console.log('saved bus-home.png');
 
