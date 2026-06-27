@@ -43,6 +43,57 @@ scrambles them. The pill honestly reports `unsupported`, `denied`, and
 a cross-origin iframe without `allow="accelerometer; gyroscope"`). Without sensors the
 🔀 Shuffle button does the same scramble and the game is 100% playable.
 
+### 3. Junie vs Ollie: Yard Chess
+
+Real chess, played in the backyard, on a 6×6 board (scoped CSS class `.ych`). You play
+Junie the black lab or Ollie the white goldendoodle; the other dog is the AI. The kings
+are the dogs' heads, the queen is a hand-drawn 💩 with a tiny crown ("the most powerful
+piece, obviously"), the rooks are tennis balls, the knights are squirrels and the pawns
+are paw prints — Junie's pieces sit on dark walnut tokens, Ollie's on cream, so the side
+is readable at a glance. Tap a piece to see every legal move as dots (rings on captures),
+or just drag it. Three difficulties (🦴 Pup / 🦴🦴 Good Dog / 🦴🦴🦴 Top Dog), unlimited
+Undo (which takes back the AI's reply *and* your move), a how-to-play screen with a
+move diagram per piece, captured-piece trays, a per-difficulty W–L–D record, and an
+unseen neighbor who grunts from over the fence so both dog-kings glance sideways.
+
+**The rules are [Los Alamos chess](https://en.wikipedia.org/wiki/Los_Alamos_chess)** — a
+real, balanced 6×6 mini-chess invented for the MANIAC I in 1956. Back rank `R N Q K N R`,
+six pawns, **no bishops**, **no pawn double-step** (so no en passant), **no castling**,
+and pawns promote to **Q/R/N only** (never a bishop). Everything else is standard chess:
+check, pins, you may never leave your own king in check, checkmate, stalemate,
+insufficient material (K vs K, K+N vs K), a 60-full-move no-progress rule ("Both dogs
+got bored. Draw.") and threefold repetition.
+
+**The rules engine is perft-verified.** A second, independently-written implementation
+([`tests/perft-oracle.js`](tests/perft-oracle.js) — a 10×10 mailbox with a guard ring,
+make/unmake, and legality by *full opponent-move enumeration*, itself double-checked
+against an internal ray scan at every node) re-derives ground truth on every test run,
+and `tests/verify-chess.js` requires the in-game engine to match it (and the hardcoded
+regression values) **exactly**. The agreed perft from the Los Alamos start position
+(`rnqknr/pppppp/6/6/PPPPPP/RNQKNR w - - 0 1`):
+
+| depth | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| nodes | **10** | **100** | **1212** | **14332** | **191846** |
+
+…plus exact agreement on 7 more hand-built positions (an absolute pin, a check that
+must be blocked or evaded, a promotion, an only-king-moves position, a mate-in-0, a
+stalemate, and a busy 4-knight middlegame).
+
+**The AI** is an iterative-deepening negamax with alpha-beta pruning, MVV-LVA + killer-
+move ordering, and a quiescence search on captures, over an evaluation of material +
+6×6 piece-square tables + a mobility nudge + a small random jitter so games vary. It
+runs entirely on the main thread (no Web Workers — the artifact frame's CSP can block
+blob workers) as an **explicit-stack interpreter** that can pause at any node, so the
+search is sliced through `setTimeout(0)` in ≤10 ms bursts and never blocks a frame:
+`verify-chess.js` gates a full 1200 ms Top Dog search at < 80 ms per frame and measures
+~17 ms (one vsync) in practice. Pup ≈ depth 2 with a 25% chance of a random — but never
+mate-allowing — move; Good Dog gets a 350 ms budget; Top Dog gets 1200 ms, which on a
+6×6 reaches real depth and is genuinely hard.
+
+The engine + its debug API are exposed at `window.__BG_DEBUG.ych` while the game is
+mounted (see `CLAUDE.md`).
+
 ## How to add a game
 
 Everything lives in `index.html`. The authoritative steps, from the
@@ -87,9 +138,61 @@ See [`tests/README.md`](tests/README.md). The one-liner:
 cd tests && PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers npm test
 ```
 
-All five scripts must finish with 0 page errors.
+All six scripts must finish with 0 page errors.
 
 ## Changelog
+
+### v1.5 — 2026-06-27 — Junie vs Ollie: Yard Chess
+- **Game #3: Junie vs Ollie: Yard Chess.** Los Alamos chess (the real 1956 6×6 variant:
+  back rank `R N Q K N R`, six pawns, no bishops, no pawn double-step / en passant, no
+  castling, promotion to Q/R/N only) with all of standard chess on top: check, pins,
+  checkmate, stalemate, insufficient material (K v K, K+N v K), the 60-full-move
+  no-progress draw ("Both dogs got bored. Draw.") and threefold repetition.
+- **The engine is PERFT-VERIFIED.** Ground truth comes from a SECOND, independent
+  implementation written for the purpose, `tests/perft-oracle.js` (10×10 mailbox + guard
+  ring, make/unmake, legality by full opponent-move enumeration, internally
+  cross-checked against its own ray scan at every node — three legality routines in
+  total). `tests/verify-chess.js` asserts the in-game engine matches it EXACTLY on
+  perft(1..4) from the start position — **10, 100, 1212, 14332** (191846 at depth 5) —
+  and on 7 more hand-built positions (pin, forced check evasion, promotion, only-king,
+  mate, stalemate, busy middlegame). **Any rules change must re-derive these with
+  `node tests/perft-oracle.js`.**
+- Pieces & theme: the kings are Junie's black-lab head and Ollie's fluffy doodle head,
+  the queen is a hand-drawn 💩 with a tiny gold crown, the rooks are tennis balls, the
+  knights are squirrels, the pawns are paw prints — each piece type × side rendered
+  ONCE into an offscreen canvas at the current square size (rebuilt on resize) and
+  blitted, on dark-walnut (Junie) / cream (Ollie) round token bases. Lawn-and-paver
+  board with faint a–f / 1–6 coordinates; the board flips so YOUR dog is at the bottom.
+- Mobile board UX: tap-to-select with legal-move dots (rings on captures), tap-to-move,
+  AND real drag-and-drop; a ~160 ms eased slide; last-move tint; a pulsing red square +
+  a dog-whine when your king is in check; a tap-to-choose promotion popup; captured
+  pieces pop into the capturer's tray (with a special toast for catching the 💩);
+  unlimited Undo; a "Move N · your turn / Ollie is thinking…" status line; a setup
+  screen (pick your dog + 🦴/🦴🦴/🦴🦴🦴 difficulty) and a how-to-play screen with a
+  little move diagram per piece. Squares are ≥48 px logical on a 390 px phone.
+- The AI: iterative-deepening negamax + alpha-beta + MVV-LVA/killer ordering +
+  quiescence, with material + 6×6 PSTs + a mobility nudge + jitter. It is an
+  **explicit-stack (non-recursive) interpreter time-sliced on the main thread** through
+  `setTimeout(0)` with a per-256-step `performance.now()` check, so a single
+  synchronous slice never exceeds ~10 ms and there are NO Web Workers. Pup ≈ depth 2 +
+  a 25% non-blundering random move (a casual player can beat it); Good Dog 350 ms;
+  Top Dog 1200 ms (genuinely hard on 6×6). A minimum 450 ms "thinking…" delay with an
+  animated 🐾 keeps it feeling alive; backgrounding mid-search just re-arms the slice
+  timer instead of losing the search.
+- Flavor: the unseen neighbor still grunts ("HNNGH!" bubble at the board edge + the
+  grunt synth) and BOTH dog-kings' eyes glance sideways for a beat.
+- New `verify-chess.js` (87 checks, 0 page errors): the oracle-vs-engine-vs-hardcoded
+  perft triple agreement, 14 rules unit positions, AI mate-in-1 found 9/9 at Good Dog,
+  the AI taking a hanging queen, 20 full AI-vs-AI self-play games at Pup with EVERY
+  move asserted legal before it is applied (1300+ moves, 0 illegal, 0 exceptions),
+  the full UI flow (setup → tap → dots → move → AI reply → Undo → exact pre-move FEN →
+  win overlay → W record persisted), a Top Dog frame-gap gate (< 80 ms; measured
+  ~17 ms), and no rAF leaks across 4 launch/exit cycles. Also adds the engine debug API
+  at `window.__BG_DEBUG.ych` (`state`, `fen`, `setFEN`, `legalMoves`, `move`, `result`,
+  `perft`, `aiMove`, `selfTest`) while mounted, removed on destroy.
+- The last "coming soon" slot became the real card; exactly one locked slot is re-added
+  after it (the menu shows 3 real games + 1 locked). `verify-jigsaw.js`'s real-card
+  count literal updated 2 → 3 (the only change to an existing test).
 
 ### v1.4 — 2026-06-26 — Snapshot Jigsaw
 - **Game #2: Snapshot Jigsaw.** A real mobile jigsaw cut from the player's own photos

@@ -88,7 +88,8 @@ function check(name, ok, info) {
   const lockedCount = await page.locator('.gcard.locked').count();
   check('exactly ONE locked "coming soon" card remains', lockedCount === 1, String(lockedCount));
   const realCount = await page.locator('.gcard:not(.locked)').count();
-  check('two real game cards', realCount === 2, String(realCount));
+  /* v1.5: game #3 (Yard Chess) replaced the last "coming soon" slot — 3 real + 1 locked */
+  check('three real game cards', realCount === 3, String(realCount));
   const net = await page.evaluate(() => {
     const s = document.documentElement.outerHTML;
     return ['fetch(', 'XMLHttpRequest', 'sendBeacon', 'new WebSocket', 'new EventSource', 'navigator.sendBeacon']
