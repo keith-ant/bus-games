@@ -1,0 +1,984 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Junie's Backyard: Poop Patrol 3D</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="Poop Patrol 3D — a low-poly PlayCanvas remake of the Bus Games classic. Tap the 💩 before Junie eats it.">
+<style>
+  :root { --font: "Arial Rounded MT Bold","Helvetica Rounded","Trebuchet MS","Nunito",system-ui,-apple-system,"Segoe UI",sans-serif; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#1a2e1a;
+    font-family: var(--font); -webkit-user-select:none; user-select:none; touch-action:none; }
+  canvas#app { display:block; width:100%; height:100%; touch-action:none; }
+
+  /* ---------- HUD ---------- */
+  #hud { position:absolute; top:0; left:0; right:0; z-index:10; pointer-events:none;
+    display:flex; align-items:center; gap:8px; padding:10px 12px calc(10px + env(safe-area-inset-top));
+    color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.45); }
+  #lives { font-size:22px; letter-spacing:2px; min-width:86px; }
+  #lives .dead { opacity:.22; filter:grayscale(1); }
+  #mid { flex:1; text-align:center; line-height:1; }
+  #score { font-size:34px; font-weight:900; }
+  #sub { font-size:11px; opacity:.85; letter-spacing:1.5px; margin-top:2px; font-weight:700; }
+  #dayw { min-width:90px; text-align:right; line-height:1; }
+  #dayn { font-size:15px; font-weight:900; letter-spacing:.5px; color:#ffd43b; }
+  #daybar { position:relative; height:8px; margin-top:5px; border-radius:99px; background:rgba(0,0,0,.45);
+    box-shadow:inset 0 1px 2px rgba(0,0,0,.4); overflow:hidden; }
+  #dayfill { position:absolute; left:0; top:0; bottom:0; width:0%; border-radius:99px;
+    background:linear-gradient(90deg,#ffd43b,#ff922b); transition:width .1s linear; }
+  #mute { pointer-events:auto; width:44px; height:44px; margin-left:6px; border-radius:12px;
+    border:2px solid rgba(255,255,255,.3); background:rgba(0,0,0,.35); color:#fff; font-size:20px;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; }
+
+  /* ---------- toasts / floaters ---------- */
+  #toasts { position:absolute; left:0; right:0; top:78px; z-index:10; pointer-events:none;
+    display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .toast { background:rgba(18,30,18,.86); color:#fff; font-weight:800; font-size:14px;
+    padding:6px 14px; border-radius:99px; box-shadow:0 3px 0 rgba(0,0,0,.3);
+    animation:toastIn .12s ease-out, toastOut .3s ease-in 1.9s forwards; max-width:86%; text-align:center; }
+  @keyframes toastIn { from { transform:translateY(-8px) scale(.9); opacity:0 } }
+  @keyframes toastOut { to { transform:translateY(-6px); opacity:0 } }
+  #floaters { position:absolute; inset:0; z-index:9; pointer-events:none; overflow:hidden; }
+  .flo { position:absolute; font-weight:900; font-size:22px; color:#b2f25c;
+    text-shadow:0 2px 0 rgba(0,0,0,.5); transform:translate(-50%,-50%);
+    animation:flo .95s ease-out forwards; }
+  @keyframes flo { to { transform:translate(-50%,-140%); opacity:0 } }
+
+  /* ---------- overlays ---------- */
+  .ov { position:absolute; inset:0; z-index:20; display:flex; align-items:center; justify-content:center;
+    padding:18px; background:rgba(10,16,10,.45); }
+  .ov.hidden { display:none; }
+  .card { background:#fffdf2; border:4px solid #2f2418; border-radius:26px;
+    box-shadow:0 12px 0 rgba(0,0,0,.35); padding:22px 20px; text-align:center; max-width:400px; width:100%;
+    color:#2f2418; }
+  .ttl { font-size:clamp(32px,10vw,48px); font-weight:900; line-height:.92; letter-spacing:-1px; color:#2f6f33; }
+  .sub2 { font-size:clamp(14px,4.5vw,20px); font-weight:900; color:#8a5a2b; margin-top:6px; letter-spacing:2px; }
+  .badge3d { display:inline-block; margin-top:8px; padding:4px 12px; border-radius:99px;
+    background:#5c7cfa; color:#fff; font-size:12px; font-weight:900; letter-spacing:2px; }
+  .how { font-size:15px; font-weight:800; margin:14px 0 8px; color:#333; line-height:1.5; }
+  .cred { font-size:11px; color:#7d7568; line-height:1.5; margin:6px 0 14px; }
+  .btn { font-size:22px; font-weight:900; color:#fff; background:#e8590c; border:none; border-radius:99px;
+    padding:15px 10px; width:100%; box-shadow:0 5px 0 #b8480a; cursor:pointer; letter-spacing:1px;
+    animation:pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform:scale(1.03) } }
+  .btn.green { background:#2f9e44; box-shadow:0 5px 0 #237a34; animation:none; }
+  .btn.blue { background:#5c7cfa; box-shadow:0 5px 0 #4263eb; animation:none; font-size:16px; padding:12px 10px; }
+  .btnrow { display:flex; gap:10px; margin-top:10px; }
+  .ttl2 { font-size:clamp(34px,11vw,50px); font-weight:900; color:#c92a2a; line-height:1; }
+  .loser { font-size:17px; font-weight:800; color:#999; margin:4px 0 12px; }
+  .fs { font-size:32px; font-weight:900; line-height:1.1; }
+  .fb { font-size:14px; font-weight:800; color:#888; margin:3px 0 4px; }
+  .newbest { font-size:13px; font-weight:900; color:#e8590c; letter-spacing:2px; min-height:18px; }
+  .rstats { margin:14px 0 8px; border:3px solid #e6dcc7; border-radius:18px; padding:8px 14px;
+    background:#fbf6e7; text-align:left; }
+  .rrow { display:flex; justify-content:space-between; align-items:baseline; font-size:15px;
+    font-weight:800; color:#5c5446; padding:4px 2px; }
+  .rrow b { font-size:19px; color:#2f2418; }
+  .rrow + .rrow { border-top:2px dashed #e6dcc7; }
+  .dcomp { font-size:11px; font-weight:900; letter-spacing:2.5px; color:#8a5a2b; margin-bottom:4px; }
+  .dnum { font-size:clamp(34px,11vw,50px); font-weight:900; line-height:.92; letter-spacing:-1px; color:#2f6f33; }
+</style>
+</head>
+<body>
+<canvas id="app"></canvas>
+
+<div id="hud">
+  <div id="lives">🦴🦴🦴</div>
+  <div id="mid"><div id="score">0</div><div id="sub">BEST 0</div></div>
+  <div id="dayw"><div id="dayn">DAY 1</div><div id="daybar"><i id="dayfill"></i></div></div>
+  <button id="mute" aria-label="mute">🔊</button>
+</div>
+<div id="toasts"></div>
+<div id="floaters"></div>
+
+<div id="title" class="ov">
+  <div class="card">
+    <div class="ttl">JUNIE'S<br>BACKYARD</div>
+    <div class="sub2">💩 POOP PATROL 💩</div>
+    <div class="badge3d">🎮 3D · POWERED BY PLAYCANVAS</div>
+    <div class="how">Tap the 💩 (and the plums 🟣)<br>before <b>Junie</b> eats them!</div>
+    <div class="cred">Starring <b>Junie</b> (black lab, poop enjoyer)<br>&amp; <b>Ollie</b> (white goldendoodle, poop provider)<br>
+      Survive the day &mdash; every day is faster.</div>
+    <button class="btn" id="startbtn">TAP TO START</button>
+  </div>
+</div>
+
+<div id="recap" class="ov hidden">
+  <div class="card">
+    <div class="dcomp">🌙 CALLED IN FOR THE NIGHT 🌙</div>
+    <div class="dnum">DAY <span id="rday">1</span><br>COMPLETE</div>
+    <div class="rstats">
+      <div class="rrow"><span>💩 poops scooped</span><b id="rpoop">0</b></div>
+      <div class="rrow"><span>🟣 plums saved</span><b id="rplum">0</b></div>
+      <div class="rrow"><span>⭐ total score</span><b id="rscore">0</b></div>
+      <div class="rrow"><span>🦴 lives left</span><b id="rlives">3</b></div>
+    </div>
+    <button class="btn" id="nextday">START DAY <span id="rnext">2</span> →</button>
+  </div>
+</div>
+
+<div id="over" class="ov hidden">
+  <div class="card">
+    <div class="ttl2">JUNIE WINS</div>
+    <div class="loser">(you lose)</div>
+    <div class="fs">SCORE <span id="fscore">0</span></div>
+    <div class="fb">Made it to DAY <span id="fday">1</span> · BEST <span id="fbest">0</span></div>
+    <div class="newbest" id="newbest"></div>
+    <div class="btnrow">
+      <button class="btn green" id="again">PLAY AGAIN</button>
+    </div>
+  </div>
+</div>
+
+<!-- PlayCanvas engine v1.73.5 (MIT), vendored locally so the app works offline. -->
+<script src="playcanvas.min.js"></script>
+<script>
+/* =============================================================================
+   Junie's Backyard: Poop Patrol 3D
+   A low-poly PlayCanvas remake of Bus Games game #1.
+
+   Gameplay (faithful to the 2D original):
+     · Ollie (white goldendoodle) wanders the yard and squats to drop 💩.
+     · The plum tree drops 🟣 plums.
+     · Junie (black lab) auto-chases the nearest hazard.
+     · TAP a hazard to scoop it (poop = 10, plum = 5) before Junie eats it.
+     · Junie eats one → lose a 🦴. Three 🦴, then JUNIE WINS.
+     · Days are levels: survive the day timer → dusk → recap → harder tomorrow.
+
+   Scene (units: 1 = 1 metre-ish):
+     Yard is a 20×16 fenced rectangle centred on origin.
+     +X = right, +Z = toward the camera (house side), -Z = far fence.
+     Plum tree lives back-right; picnic table & chairs mid-left; house wall at +Z.
+
+   No physics engine — dogs are kinematic, tap-picking is done by projecting
+   hazard world positions to screen space and finding the nearest within a
+   finger-sized radius.
+   ============================================================================= */
+(function () {
+  'use strict';
+  if (!window.pc) {
+    document.getElementById('title').innerHTML =
+      '<div class="card"><div class="ttl2">ENGINE FAILED TO LOAD</div>' +
+      '<div class="how">Could not reach code.playcanvas.com.<br>Check your connection and reload.</div></div>';
+    return;
+  }
+
+  /* ---------------- tiny DOM / util helpers ---------------- */
+  var $ = function (id) { return document.getElementById(id); };
+  var TAU = Math.PI * 2;
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function pick(arr) { return arr[(Math.random() * arr.length) | 0]; }
+
+  var NS = 'pp3d.';
+  function save(k, v) { try { localStorage.setItem(NS + k, String(v)); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(NS + k); } catch (e) { return null; } }
+
+  function toast(msg, color) {
+    var el = document.createElement('div');
+    el.className = 'toast'; el.textContent = msg;
+    if (color) el.style.color = color;
+    $('toasts').appendChild(el);
+    setTimeout(function () { el.remove(); }, 2300);
+  }
+  function floater(sx, sy, text, color) {
+    var el = document.createElement('div');
+    el.className = 'flo'; el.textContent = text;
+    el.style.left = sx + 'px'; el.style.top = sy + 'px';
+    if (color) el.style.color = color;
+    $('floaters').appendChild(el);
+    setTimeout(function () { el.remove(); }, 1000);
+  }
+
+  /* ---------------- audio (single Web Audio context) ---------------- */
+  var AC = null, master = null, muted = false;
+  function audioInit() {
+    if (AC) return;
+    try {
+      var C = window.AudioContext || window.webkitAudioContext;
+      AC = new C();
+      master = AC.createGain(); master.gain.value = muted ? 0 : 0.9;
+      master.connect(AC.destination);
+    } catch (e) { AC = null; }
+  }
+  function audioUnlock() {
+    audioInit();
+    if (AC && AC.state !== 'running') { try { AC.resume(); } catch (e) {} }
+  }
+  ['touchend', 'pointerup', 'click', 'keydown'].forEach(function (ev) {
+    document.addEventListener(ev, audioUnlock, { capture: true });
+  });
+  function tone(type, f0, f1, delay, dur, vol) {
+    if (!AC || AC.state !== 'running') return;
+    var t0 = AC.currentTime + 0.01 + delay;
+    var o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t0);
+    if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(1, f1), t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+  function sScoop() { tone('triangle', 660, 1200, 0, 0.12, 0.15); tone('sine', 1320, 1320, 0.04, 0.08, 0.06); }
+  function sPoop()  { tone('triangle', 220, 90, 0, 0.14, 0.12); }
+  function sChomp() { tone('sawtooth', 180, 60, 0, 0.22, 0.18); tone('square', 90, 40, 0, 0.2, 0.1); }
+  function sPlum()  { tone('sine', 520, 260, 0, 0.18, 0.08); }
+  function sLose()  { tone('sawtooth', 300, 80, 0, 0.9, 0.14); }
+  function sDay()   { tone('sine', 523, 523, 0, 0.15, 0.1); tone('sine', 659, 659, 0.14, 0.15, 0.1); tone('sine', 784, 784, 0.28, 0.25, 0.12); }
+  $('mute').addEventListener('click', function (e) {
+    e.stopPropagation(); muted = !muted;
+    if (master) master.gain.value = muted ? 0 : 0.9;
+    $('mute').textContent = muted ? '🔇' : '🔊';
+  });
+
+  /* =============================================================================
+     PLAYCANVAS APP
+     ============================================================================= */
+  var canvas = $('app');
+  var app = new pc.Application(canvas, {
+    mouse: new pc.Mouse(canvas),
+    touch: pc.platform.touch ? new pc.TouchDevice(canvas) : null,
+    graphicsDeviceOptions: { antialias: true, alpha: false }
+  });
+  app.setCanvasFillMode(pc.FILLMODE_FILL_WINDOW);
+  app.setCanvasResolution(pc.RESOLUTION_AUTO);
+  window.addEventListener('resize', function () { app.resizeCanvas(); });
+  window.addEventListener('orientationchange', function () { setTimeout(function () { app.resizeCanvas(); }, 300); });
+
+  app.scene.ambientLight = new pc.Color(0.45, 0.48, 0.52);
+  app.scene.skyboxIntensity = 0;
+  app.scene.fog = pc.FOG_LINEAR;
+  app.scene.fogColor = new pc.Color(0.55, 0.72, 0.88);
+  app.scene.fogStart = 30;
+  app.scene.fogEnd = 70;
+
+  /* ---------------- materials ---------------- */
+  function mat(r, g, b, opts) {
+    opts = opts || {};
+    var m = new pc.StandardMaterial();
+    m.diffuse = new pc.Color(r, g, b);
+    if (opts.emissive) m.emissive = new pc.Color(r * opts.emissive, g * opts.emissive, b * opts.emissive);
+    m.shininess = opts.shine != null ? opts.shine : 12;
+    m.metalness = 0; m.useMetalness = true;
+    m.update();
+    return m;
+  }
+  var M = {
+    grass:   mat(0.42, 0.62, 0.30),
+    grassD:  mat(0.36, 0.55, 0.26),
+    paver:   mat(0.66, 0.60, 0.52),
+    paverD:  mat(0.58, 0.52, 0.45),
+    dirt:    mat(0.49, 0.37, 0.25),
+    fence:   mat(0.70, 0.54, 0.36),
+    fenceP:  mat(0.60, 0.45, 0.30),
+    house:   mat(0.85, 0.82, 0.72),
+    houseTr: mat(0.45, 0.38, 0.32),
+    trunk:   mat(0.42, 0.30, 0.20),
+    canopy:  mat(0.30, 0.52, 0.24),
+    canopyD: mat(0.24, 0.44, 0.20),
+    plum:    mat(0.52, 0.22, 0.58, { shine: 40 }),
+    poop:    mat(0.42, 0.27, 0.14, { shine: 25 }),
+    wood:    mat(0.62, 0.42, 0.24),
+    woodD:   mat(0.52, 0.34, 0.19),
+    junie:   mat(0.09, 0.09, 0.10, { shine: 30 }),
+    junieL:  mat(0.16, 0.16, 0.17),
+    ollie:   mat(0.93, 0.90, 0.82, { shine: 20 }),
+    ollieE:  mat(0.85, 0.78, 0.65),
+    collarR: mat(0.85, 0.18, 0.18, { emissive: 0.15 }),
+    collarB: mat(0.22, 0.45, 0.85, { emissive: 0.15 }),
+    nose:    mat(0.05, 0.05, 0.05, { shine: 50 }),
+    shadow:  (function () {
+      var m = new pc.StandardMaterial();
+      m.diffuse = new pc.Color(0, 0, 0); m.opacity = 0.22;
+      m.blendType = pc.BLEND_NORMAL; m.useLighting = false; m.depthWrite = false;
+      m.update(); return m;
+    })(),
+    sparkle: mat(1, 0.92, 0.4, { emissive: 0.9 })
+  };
+
+  /* ---------------- primitive builder ---------------- */
+  function prim(type, material, sx, sy, sz) {
+    var e = new pc.Entity();
+    e.addComponent('render', { type: type, material: material });
+    if (sx != null) e.setLocalScale(sx, sy != null ? sy : sx, sz != null ? sz : sx);
+    return e;
+  }
+  function group() { return new pc.Entity(); }
+  function blobShadow(r, y) {
+    var sh = prim('cylinder', M.shadow, r, 0.02, r);
+    sh.setLocalPosition(0, y == null ? 0.011 : y, 0);
+    return sh;
+  }
+
+  /* =============================================================================
+     SCENE — the backyard
+     ============================================================================= */
+  var YARD = { w: 20, d: 16, x0: -10, x1: 10, z0: -8, z1: 8 };  /* playable bounds */
+  var HOUSE_Z = YARD.z1 + 1.2;
+  var TREE = { x: 7.2, z: -5.4, r: 3.2 };
+
+  var world = group(); app.root.addChild(world);
+
+  /* --- ground: grass base + paver patio + dirt strip under the tree --- */
+  (function buildGround() {
+    var grass = prim('box', M.grass, YARD.w + 6, 0.5, YARD.d + 6);
+    grass.setLocalPosition(0, -0.26, 0);
+    world.addChild(grass);
+    /* checker "grass tufts" for depth cue */
+    for (var gx = -9; gx <= 9; gx += 2)
+      for (var gz = -7; gz <= 7; gz += 2)
+        if (((gx + gz) & 2) === 0 && Math.random() < 0.55) {
+          var t = prim('box', M.grassD, 1.7 + Math.random() * 0.6, 0.02, 1.7 + Math.random() * 0.6);
+          t.setLocalPosition(gx + rand(-0.3, 0.3), 0.005, gz + rand(-0.3, 0.3));
+          world.addChild(t);
+        }
+    /* paver patio (near-house half, running-bond) */
+    var row = 0;
+    for (var pz = 1.2; pz <= YARD.z1 - 0.2; pz += 1.1, row++) {
+      var off = (row % 2) ? 0.9 : 0;
+      for (var px = YARD.x0 + 0.9 + off; px <= 4.4; px += 1.8) {
+        var pv = prim('box', Math.random() < 0.35 ? M.paverD : M.paver, 1.6, 0.08, 0.9);
+        pv.setLocalPosition(px, 0.03, pz);
+        world.addChild(pv);
+      }
+    }
+    /* dirt strip back-right */
+    var dirt = prim('box', M.dirt, 6.2, 0.06, 7.0);
+    dirt.setLocalPosition(6.8, 0.02, -4.2);
+    world.addChild(dirt);
+  })();
+
+  /* --- fence (three sides; house is the fourth) --- */
+  (function buildFence() {
+    function run(x0, z0, x1, z1) {
+      var dx = x1 - x0, dz = z1 - z0, len = Math.hypot(dx, dz);
+      var n = Math.max(2, Math.round(len / 0.9));
+      for (var i = 0; i <= n; i++) {
+        var t = i / n, px = x0 + dx * t, pz = z0 + dz * t;
+        var picket = prim('box', i % 4 === 0 ? M.fenceP : M.fence, 0.22, 1.8 + (i % 3) * 0.06, 0.12);
+        picket.setLocalPosition(px, 0.9, pz);
+        picket.setLocalEulerAngles(0, Math.atan2(dx, dz) * 180 / Math.PI, 0);
+        world.addChild(picket);
+      }
+      var rail = prim('box', M.fenceP, len, 0.12, 0.1);
+      rail.setLocalPosition((x0 + x1) / 2, 1.3, (z0 + z1) / 2);
+      rail.setLocalEulerAngles(0, Math.atan2(dx, dz) * 180 / Math.PI + 90, 0);
+      world.addChild(rail);
+    }
+    var m = 0.4;
+    run(YARD.x0 - m, YARD.z1, YARD.x0 - m, YARD.z0 - m);   /* left */
+    run(YARD.x0 - m, YARD.z0 - m, YARD.x1 + m, YARD.z0 - m); /* far */
+    run(YARD.x1 + m, YARD.z0 - m, YARD.x1 + m, YARD.z1);   /* right */
+  })();
+
+  /* --- house wall along +Z (low, so it reads as a foreground sill under the camera) --- */
+  (function buildHouse() {
+    var wall = prim('box', M.house, YARD.w + 2, 1.7, 0.6);
+    wall.setLocalPosition(0, 0.85, HOUSE_Z);
+    world.addChild(wall);
+    var roofLip = prim('box', M.houseTr, YARD.w + 2.4, 0.18, 1.0);
+    roofLip.setLocalPosition(0, 1.74, HOUSE_Z + 0.1);
+    world.addChild(roofLip);
+    var trim = prim('box', M.houseTr, YARD.w + 2, 0.25, 0.7);
+    trim.setLocalPosition(0, 0.12, HOUSE_Z - 0.02);
+    world.addChild(trim);
+    var door = prim('box', M.houseTr, 1.3, 1.5, 0.12);
+    door.setLocalPosition(0, 0.75, HOUSE_Z - 0.35);
+    world.addChild(door);
+    for (var i = -1; i <= 1; i += 2) {
+      var win = prim('box', mat(0.55, 0.7, 0.82, { emissive: 0.3, shine: 60 }), 1.4, 0.9, 0.1);
+      win.setLocalPosition(i * 4.5, 1.0, HOUSE_Z - 0.35);
+      world.addChild(win);
+    }
+  })();
+
+  /* --- plum tree --- */
+  var treeEnt = (function () {
+    var e = group(); e.setLocalPosition(TREE.x, 0, TREE.z);
+    var trunk = prim('cylinder', M.trunk, 0.55, 2.6, 0.55);
+    trunk.setLocalPosition(0, 1.3, 0); e.addChild(trunk);
+    for (var i = 0; i < 5; i++) {
+      var a = i / 5 * TAU + 0.3, r = 1.0 + (i % 2) * 0.5;
+      var blob = prim('sphere', i % 2 ? M.canopyD : M.canopy, 1.8 + (i % 3) * 0.4);
+      blob.setLocalPosition(Math.cos(a) * r, 3.0 + (i % 2) * 0.6, Math.sin(a) * r);
+      e.addChild(blob);
+    }
+    var top = prim('sphere', M.canopy, 2.0);
+    top.setLocalPosition(0, 3.6, 0); e.addChild(top);
+    /* a few visible plums in the canopy */
+    for (var j = 0; j < 6; j++) {
+      var pa = Math.random() * TAU, pr = 1.4 + Math.random() * 0.9;
+      var pl = prim('sphere', M.plum, 0.16);
+      pl.setLocalPosition(Math.cos(pa) * pr, 2.5 + Math.random() * 1.4, Math.sin(pa) * pr);
+      e.addChild(pl);
+    }
+    world.addChild(e);
+    return e;
+  })();
+
+  /* --- picnic table + two Adirondack-ish chairs --- */
+  function buildTable(x, z) {
+    var e = group(); e.setLocalPosition(x, 0, z);
+    var top = prim('box', M.wood, 2.6, 0.12, 1.4); top.setLocalPosition(0, 0.9, 0); e.addChild(top);
+    for (var s = -1; s <= 1; s += 2) {
+      var bench = prim('box', M.woodD, 2.6, 0.1, 0.4); bench.setLocalPosition(0, 0.5, s * 1.0); e.addChild(bench);
+      for (var lx = -1; lx <= 1; lx += 2) {
+        var leg = prim('box', M.woodD, 0.12, 0.9, 0.12); leg.setLocalPosition(lx * 1.1, 0.45, s * 0.55); e.addChild(leg);
+      }
+    }
+    world.addChild(e);
+    return { x: x, z: z, r: 2.0 };
+  }
+  function buildChair(x, z, rot) {
+    var e = group(); e.setLocalPosition(x, 0, z); e.setLocalEulerAngles(0, rot, 0);
+    var seat = prim('box', M.wood, 0.9, 0.1, 0.9); seat.setLocalPosition(0, 0.4, 0); e.addChild(seat);
+    var back = prim('box', M.wood, 0.9, 1.0, 0.1); back.setLocalPosition(0, 0.85, -0.45); back.setLocalEulerAngles(-12, 0, 0); e.addChild(back);
+    for (var i = 0; i < 4; i++) {
+      var leg = prim('box', M.woodD, 0.1, 0.4, 0.1);
+      leg.setLocalPosition(i & 1 ? 0.35 : -0.35, 0.2, i & 2 ? 0.35 : -0.35); e.addChild(leg);
+    }
+    world.addChild(e);
+    return { x: x, z: z, r: 0.9 };
+  }
+
+  /* --- obstacles (dogs & spawns steer around these; convex circles) --- */
+  var OBST = [
+    { x: TREE.x, z: TREE.z, r: 1.0 },     /* trunk only */
+    buildTable(-5.5, -1.5),
+    buildChair(-3.0, 4.5, 165),
+    buildChair(-6.8, 3.2, 130)
+  ];
+  function obstPush(x, z, rad) {
+    for (var i = 0; i < OBST.length; i++) {
+      var o = OBST[i], dx = x - o.x, dz = z - o.z, d = Math.hypot(dx, dz), min = o.r + rad;
+      if (d < min && d > 0.001) { x = o.x + dx / d * min; z = o.z + dz / d * min; }
+    }
+    return [x, z];
+  }
+  function randYardPoint(rad) {
+    for (var tries = 0; tries < 24; tries++) {
+      var x = rand(YARD.x0 + 1, YARD.x1 - 1), z = rand(YARD.z0 + 1, YARD.z1 - 1);
+      var ok = true;
+      for (var i = 0; i < OBST.length; i++)
+        if (Math.hypot(x - OBST[i].x, z - OBST[i].z) < OBST[i].r + rad) { ok = false; break; }
+      if (ok) return [x, z];
+    }
+    return [0, 0];
+  }
+
+  /* =============================================================================
+     DOGS — low-poly box dogs with a trot cycle
+     ============================================================================= */
+  function makeDog(opts) {
+    var body = opts.body, accent = opts.accent, collar = opts.collar, fluffy = !!opts.fluffy;
+    var e = group();
+    var sh = blobShadow(1.1, 0.012); e.addChild(sh);
+    /* rig root (rotates to face heading) */
+    var rig = group(); e.addChild(rig);
+    var torso = prim(fluffy ? 'capsule' : 'box', body,
+      fluffy ? 0.45 : 0.45, fluffy ? 1.1 : 0.38, fluffy ? 0.45 : 1.0);
+    if (fluffy) torso.setLocalEulerAngles(90, 0, 0);
+    torso.setLocalPosition(0, 0.55, 0); rig.addChild(torso);
+    var neck = prim('box', collar, 0.32, 0.12, 0.32);
+    neck.setLocalPosition(0, 0.62, 0.52); rig.addChild(neck);
+    var head = prim(fluffy ? 'sphere' : 'box', body, fluffy ? 0.42 : 0.34, 0.3, fluffy ? 0.42 : 0.38);
+    head.setLocalPosition(0, 0.74, 0.68); rig.addChild(head);
+    var snout = prim('box', accent, 0.18, 0.14, 0.22);
+    snout.setLocalPosition(0, 0.70, 0.92); rig.addChild(snout);
+    var nose = prim('sphere', M.nose, 0.08);
+    nose.setLocalPosition(0, 0.70, 1.04); rig.addChild(nose);
+    for (var s = -1; s <= 1; s += 2) {
+      var ear = prim('box', accent, 0.1, fluffy ? 0.28 : 0.22, 0.06);
+      ear.setLocalPosition(s * 0.18, fluffy ? 0.92 : 0.78, 0.60);
+      if (!fluffy) ear.setLocalEulerAngles(25, 0, s * 12);
+      rig.addChild(ear);
+    }
+    var tail = prim(fluffy ? 'capsule' : 'box', body, fluffy ? 0.1 : 0.07, fluffy ? 0.5 : 0.07, fluffy ? 0.1 : 0.45);
+    var tailPivot = group(); tailPivot.setLocalPosition(0, 0.6, -0.5);
+    if (fluffy) tail.setLocalEulerAngles(90, 0, 0);
+    tail.setLocalPosition(0, 0.06, -0.22); tailPivot.addChild(tail); rig.addChild(tailPivot);
+    var legs = [];
+    var LP = [[-0.18, 0.42], [0.18, 0.42], [-0.18, -0.38], [0.18, -0.38]];
+    for (var i = 0; i < 4; i++) {
+      var lp = group(); lp.setLocalPosition(LP[i][0], 0.42, LP[i][1]);
+      var leg = prim('box', body, 0.12, 0.42, 0.12); leg.setLocalPosition(0, -0.21, 0);
+      lp.addChild(leg); rig.addChild(lp); legs.push(lp);
+    }
+    world.addChild(e);
+    return {
+      ent: e, rig: rig, tail: tailPivot, legs: legs, shadow: sh,
+      x: 0, z: 0, heading: 0, speed: 0, legT: 0, tailT: 0, hop: 0, pitch: 0,
+      wp: null
+    };
+  }
+  var junie = makeDog({ body: M.junie, accent: M.junieL, collar: M.collarR, fluffy: false });
+  var ollie = makeDog({ body: M.ollie, accent: M.ollieE, collar: M.collarB, fluffy: true });
+
+  function dogPlace(d, x, z) { d.x = x; d.z = z; d.ent.setLocalPosition(x, 0, z); }
+  function dogFace(d, tx, tz, dt, rate) {
+    var want = Math.atan2(tx - d.x, tz - d.z);   /* yaw around Y: atan2(dx, dz) */
+    var diff = want - d.heading;
+    while (diff > Math.PI) diff -= TAU; while (diff < -Math.PI) diff += TAU;
+    d.heading += clamp(diff, -rate * dt, rate * dt);
+  }
+  function dogMove(d, tx, tz, spd, dt) {
+    var dx = tx - d.x, dz = tz - d.z, dist = Math.hypot(dx, dz);
+    if (dist < 0.02) { d.speed = 0; return 0; }
+    var step = Math.min(dist, spd * dt);
+    d.x += dx / dist * step; d.z += dz / dist * step;
+    var p = obstPush(d.x, d.z, 0.5); d.x = p[0]; d.z = p[1];
+    d.x = clamp(d.x, YARD.x0 + 0.6, YARD.x1 - 0.6);
+    d.z = clamp(d.z, YARD.z0 + 0.6, YARD.z1 - 0.6);
+    d.ent.setLocalPosition(d.x, 0, d.z);
+    d.speed = spd; return dist - step;
+  }
+  function dogAnimate(d, dt) {
+    d.legT += dt * (0.5 + d.speed * 2.4);
+    d.tailT += dt * (5 + d.speed * 2);
+    var run = clamp(d.speed / 4, 0, 1);
+    for (var i = 0; i < 4; i++) {
+      var ph = d.legT * 8 + ((i === 0 || i === 3) ? 0 : Math.PI);
+      d.legs[i].setLocalEulerAngles(Math.sin(ph) * 34 * run, 0, 0);
+    }
+    d.tail.setLocalEulerAngles(10, Math.sin(d.tailT) * 30, 0);
+    var bob = Math.abs(Math.sin(d.legT * 8)) * 0.06 * run + d.hop;
+    d.rig.setLocalPosition(0, bob, 0);
+    d.rig.setLocalEulerAngles(d.pitch, d.heading * 180 / Math.PI, 0);
+    d.shadow.setLocalScale(1.1 - bob * 0.4, 0.02, 1.1 - bob * 0.4);
+  }
+  function dogWander(d, spd, dt) {
+    if (!d.wp || dogMove(d, d.wp[0], d.wp[1], spd, dt) < 0.3) d.wp = randYardPoint(0.6);
+    dogFace(d, d.wp[0], d.wp[1], dt, 5);
+  }
+
+  /* =============================================================================
+     HAZARDS (poops + plums) & particles
+     ============================================================================= */
+  var hazards = [];
+  function makePoop(x, z) {
+    var e = group(); e.setLocalPosition(x, 0, z);
+    e.addChild(blobShadow(0.35));
+    /* three-tier soft-serve */
+    var s1 = prim('sphere', M.poop, 0.34, 0.24, 0.34); s1.setLocalPosition(0, 0.14, 0); e.addChild(s1);
+    var s2 = prim('sphere', M.poop, 0.25, 0.20, 0.25); s2.setLocalPosition(0.02, 0.30, -0.02); e.addChild(s2);
+    var s3 = prim('cone', M.poop, 0.16, 0.22, 0.16); s3.setLocalPosition(0, 0.46, 0); e.addChild(s3);
+    world.addChild(e);
+    return { type: 'poop', ent: e, x: x, y: 0, z: z, dead: false, age: 0, spin: rand(0, TAU) };
+  }
+  function makePlum(x, z, y0) {
+    var e = group(); e.setLocalPosition(x, y0, z);
+    var sh = blobShadow(0.22, 0.011 - y0); e.addChild(sh);
+    var body = prim('sphere', M.plum, 0.2); body.setLocalPosition(0, 0.14, 0); e.addChild(body);
+    var stem = prim('cylinder', M.trunk, 0.03, 0.12, 0.03); stem.setLocalPosition(0, 0.28, 0); e.addChild(stem);
+    world.addChild(e);
+    return { type: 'plum', ent: e, sh: sh, x: x, y: y0, z: z, vy: 0, dead: false, age: 0, landed: false };
+  }
+  function killHazard(h) {
+    h.dead = true;
+    if (h.ent) { h.ent.destroy(); h.ent = null; }
+  }
+  function nearestHazard(x, z) {
+    var best = null, bd = 1e9;
+    for (var i = 0; i < hazards.length; i++) {
+      var h = hazards[i]; if (h.dead) continue;
+      if (h.type === 'plum' && !h.landed) continue;
+      var d = Math.hypot(h.x - x, h.z - z);
+      if (d < bd) { bd = d; best = h; }
+    }
+    return best;
+  }
+
+  /* simple pooled sparkle burst */
+  var sparks = [];
+  for (var si = 0; si < 24; si++) {
+    var sp = prim('box', M.sparkle, 0.08); sp.enabled = false; world.addChild(sp);
+    sparks.push({ ent: sp, vx: 0, vy: 0, vz: 0, life: 0 });
+  }
+  function burst(x, y, z) {
+    var n = 0;
+    for (var i = 0; i < sparks.length && n < 10; i++) {
+      var s = sparks[i]; if (s.life > 0) continue;
+      var a = Math.random() * TAU, sp2 = rand(1.5, 3.5);
+      s.vx = Math.cos(a) * sp2; s.vz = Math.sin(a) * sp2; s.vy = rand(2, 4);
+      s.life = 0.6; s.ent.setLocalPosition(x, y, z); s.ent.enabled = true; n++;
+    }
+  }
+  function updateSparks(dt) {
+    for (var i = 0; i < sparks.length; i++) {
+      var s = sparks[i]; if (s.life <= 0) continue;
+      s.life -= dt; s.vy -= 9 * dt;
+      var p = s.ent.getLocalPosition();
+      s.ent.setLocalPosition(p.x + s.vx * dt, p.y + s.vy * dt, p.z + s.vz * dt);
+      s.ent.setLocalScale(0.08 * (s.life / 0.6 + 0.2));
+      if (s.life <= 0) s.ent.enabled = false;
+    }
+  }
+
+  /* =============================================================================
+     CAMERA & LIGHTS
+     ============================================================================= */
+  var camera = new pc.Entity();
+  camera.addComponent('camera', {
+    clearColor: new pc.Color(0.55, 0.72, 0.88),
+    fov: 42, nearClip: 0.1, farClip: 200
+  });
+  app.root.addChild(camera);
+  var camShake = 0;
+  function placeCamera() {
+    /* Frame the whole 20×16 yard. Portrait needs a steeper, higher shot so the
+       depth axis fits; landscape can sit lower and wider. */
+    var gd = app.graphicsDevice, aspect = gd.width / Math.max(1, gd.height);
+    var t = clamp((aspect - 0.45) / 1.3, 0, 1);         /* 0 = tall portrait, 1 = wide */
+    var up   = lerp(22, 12.5, t);
+    var back = lerp(12, 16.5, t);
+    var look = lerp(-1.8, -0.5, t);
+    var sx = camShake > 0 ? (Math.random() - 0.5) * camShake : 0;
+    var sz = camShake > 0 ? (Math.random() - 0.5) * camShake : 0;
+    camera.setLocalPosition(sx, up, back + sz);
+    camera.lookAt(0, 0, look);
+    camera.camera.fov = lerp(50, 42, t);
+  }
+  placeCamera();
+
+  var sun = new pc.Entity();
+  sun.addComponent('light', {
+    type: 'directional', color: new pc.Color(1, 0.97, 0.9), intensity: 1.15,
+    castShadows: true, shadowBias: 0.2, normalOffsetBias: 0.06,
+    shadowResolution: 1024, shadowDistance: 45
+  });
+  sun.setLocalEulerAngles(55, -30, 0);
+  app.root.addChild(sun);
+  var fill = new pc.Entity();
+  fill.addComponent('light', { type: 'directional', color: new pc.Color(0.5, 0.6, 0.75), intensity: 0.35 });
+  fill.setLocalEulerAngles(40, 150, 0);
+  app.root.addChild(fill);
+
+  /* =============================================================================
+     GAME STATE
+     ============================================================================= */
+  var G = {
+    state: 'title',      /* title | play | dusk | recap | over */
+    score: 0, best: 0, lives: 3, day: 1,
+    dayT: 0, dayLen: 35, dayPoops: 0, dayPlums: 0, duskT: 0,
+    ollieNext: 2, plumNext: 5, ollieSquat: 0,
+    junieLock: 0, junieTarget: null, junieChomp: 0,
+    D: null
+  };
+  G.best = parseInt(load('best') || '0', 10) || 0;
+  $('sub').textContent = 'BEST ' + G.best;
+
+  /* difficulty curve — same shape as the 2D original, tuned for the 3D yard */
+  function dayDiff(n) {
+    var k = n - 1, g = Math.pow(0.82, k);
+    return {
+      ollieInt: Math.max(1.5, 5.2 * g),
+      plumInt:  Math.max(2.0, 8.5 * g),
+      chase:    Math.min(6.4, 3.0 + 0.55 * k),   /* m/s */
+      lockOn:   Math.max(0.06, 0.34 - 0.05 * k),
+      maxHaz:   Math.min(9, 4 + Math.ceil(k * 0.7)),
+      wander:   1.6 + Math.min(1.2, k * 0.18)
+    };
+  }
+  function dayLen(n) { return Math.max(22, 35 - (n - 1) * 2); }
+
+  var SCOOP_LINES = ['Nice scoop!', 'Got it!', 'Bagged.', 'Yard saved.', 'Denied, Junie.'];
+  var EAT_LINES = ['JUNIE NO', 'oh no oh no', 'She got one.', 'Junie. JUNIE.', 'gross.'];
+
+  function updateHUD() {
+    var s = '';
+    for (var i = 0; i < 3; i++) s += i < G.lives ? '🦴' : '<span class="dead">🦴</span>';
+    $('lives').innerHTML = s;
+    $('score').textContent = G.score;
+    $('dayn').textContent = 'DAY ' + G.day;
+  }
+  var elDayfill = $('dayfill'), lastFillW = '';
+  var _skyC = new pc.Color(), _sunC = new pc.Color(), _ambC = new pc.Color(), _skyT = -1;
+  function setSky(t) {
+    /* t: 0 = day, 1 = dusk/night */
+    if (t === _skyT) return; _skyT = t;
+    var r = lerp(0.55, 0.12, t), g = lerp(0.72, 0.10, t), b = lerp(0.88, 0.22, t);
+    camera.camera.clearColor = _skyC.set(r, g, b);
+    app.scene.fogColor = _skyC;
+    sun.light.intensity = lerp(1.15, 0.25, t);
+    sun.light.color = _sunC.set(1, lerp(0.97, 0.7, t), lerp(0.9, 0.45, t));
+    app.scene.ambientLight = _ambC.set(lerp(0.45, 0.15, t), lerp(0.48, 0.16, t), lerp(0.52, 0.25, t));
+  }
+
+  function resetDay() {
+    G.D = dayDiff(G.day); G.dayLen = dayLen(G.day); G.dayT = 0;
+    G.dayPoops = 0; G.dayPlums = 0;
+    G.ollieNext = 2.0; G.plumNext = 4 + Math.random() * 3;
+    G.ollieSquat = 0; G.junieTarget = null; G.junieLock = 0; G.junieChomp = 0;
+    for (var i = 0; i < hazards.length; i++) killHazard(hazards[i]);
+    hazards.length = 0;
+    dogPlace(junie, 3, 3); junie.heading = Math.PI;
+    dogPlace(ollie, -3, -3); ollie.heading = 0;
+    junie.wp = null; ollie.wp = null; ollie.pitch = 0;
+    setSky(0);
+    updateHUD();
+  }
+  function startGame() {
+    G.state = 'play'; G.score = 0; G.lives = 3; G.day = 1; G.newBest = false;
+    resetDay();
+    $('title').classList.add('hidden');
+    $('over').classList.add('hidden');
+    $('recap').classList.add('hidden');
+    $('sub').textContent = 'BEST ' + G.best;
+  }
+  function endDay() {
+    G.state = 'dusk'; G.duskT = 0; sDay();
+  }
+  function showRecap() {
+    G.state = 'recap';
+    $('rday').textContent = G.day;
+    $('rpoop').textContent = G.dayPoops;
+    $('rplum').textContent = G.dayPlums;
+    $('rscore').textContent = G.score;
+    $('rlives').textContent = G.lives;
+    $('rnext').textContent = G.day + 1;
+    $('recap').classList.remove('hidden');
+  }
+  function nextDay() {
+    G.day++; G.state = 'play';
+    resetDay();
+    $('recap').classList.add('hidden');
+    toast('☀️ DAY ' + G.day + ' — everything is faster', '#ffd43b');
+  }
+  function gameOver() {
+    if (G.state !== 'ending') return;   /* stale timeout after PLAY AGAIN → ignore */
+    G.state = 'over'; sLose();
+    $('fscore').textContent = G.score;
+    $('fday').textContent = G.day;
+    $('fbest').textContent = G.best;
+    $('newbest').textContent = G.newBest ? '★ NEW BEST! ★' : '';
+    $('sub').textContent = 'BEST ' + G.best;
+    $('over').classList.remove('hidden');
+  }
+
+  /* =============================================================================
+     TAP → SCOOP  (screen-space picking; no physics needed)
+     ============================================================================= */
+  var _wp = new pc.Vec3(), _sp = new pc.Vec3();
+  function screenPos(wx, wy, wz) {
+    _wp.set(wx, wy, wz);
+    camera.camera.worldToScreen(_wp, _sp);
+    return { x: _sp.x, y: _sp.y, z: _sp.z };
+  }
+  function handleTap(sx, sy) {
+    audioUnlock();
+    if (G.state !== 'play') return;
+    var R = Math.max(44, Math.min(canvas.clientWidth, canvas.clientHeight) * 0.07);
+    var best = null, bestSp = null, bd = 1e9;
+    for (var i = 0; i < hazards.length; i++) {
+      var h = hazards[i]; if (h.dead) continue;
+      var sp = screenPos(h.x, h.y + 0.2, h.z);
+      if (sp.z < 0) continue;    /* behind camera */
+      var d = Math.hypot(sp.x - sx, sp.y - sy);
+      if (d < R && d < bd) { bd = d; best = h; bestSp = sp; }
+    }
+    if (best) scoop(best, bestSp);
+    else floater(sx, sy, '·', 'rgba(255,255,255,.5)');
+  }
+  function scoop(h, sp) {
+    var pts = h.type === 'poop' ? 10 : 5;
+    if (h.type === 'poop') G.dayPoops++; else G.dayPlums++;
+    G.score += pts;
+    if (G.score > G.best) { G.best = G.score; G.newBest = true; save('best', G.best); $('sub').textContent = 'BEST ' + G.best; }
+    $('score').textContent = G.score;
+    floater(sp.x, sp.y, '+' + pts, '#b2f25c');
+    floater(sp.x, sp.y - 22, h.type === 'poop' ? '✨🧹' : '✨', '#fff');
+    toast(pick(SCOOP_LINES), '#b2f25c');
+    burst(h.x, 0.3, h.z);
+    killHazard(h);
+    sScoop();
+  }
+  function eat(h) {
+    G.junieTarget = null; G.junieLock = 0; G.junieChomp = 0.7;
+    camShake = 0.35;
+    burst(h.x, 0.3, h.z);
+    var sp = screenPos(h.x, 0.4, h.z);
+    floater(sp.x, sp.y, 'NOM!', '#94d82d');
+    killHazard(h);
+    G.lives--; updateHUD();
+    toast(pick(EAT_LINES), '#ff8787');
+    sChomp();
+    if (G.lives <= 0) { G.state = 'ending'; setTimeout(gameOver, 700); }
+  }
+
+  if (app.touch) {
+    app.touch.on(pc.EVENT_TOUCHSTART, function (e) {
+      var t = e.changedTouches[0]; if (t) handleTap(t.x, t.y);
+      e.event.preventDefault();
+    });
+  }
+  app.mouse.on(pc.EVENT_MOUSEDOWN, function (e) { handleTap(e.x, e.y); });
+
+  /* =============================================================================
+     MAIN LOOP
+     ============================================================================= */
+  app.on('update', function (dt) {
+    dt = Math.min(dt, 0.05);
+    placeCamera();
+    if (camShake > 0) camShake = Math.max(0, camShake - dt * 1.4);
+    /* gentle tree sway always on */
+    treeEnt.setLocalEulerAngles(0, 0, Math.sin(performance.now() * 0.0006) * 2.2);
+    updateSparks(dt);
+
+    if (G.state === 'title' || G.state === 'over' || G.state === 'recap') {
+      /* idle: dogs wander slowly so the title screen is alive */
+      dogWander(junie, 1.2, dt); dogWander(ollie, 1.0, dt);
+      dogAnimate(junie, dt); dogAnimate(ollie, dt);
+      return;
+    }
+
+    if (G.state === 'dusk') {
+      G.duskT += dt;
+      setSky(lerp(0.45, 1, clamp(G.duskT / 1.6, 0, 1)));   /* continue from play's sunset, don't snap */
+      /* dogs trot toward the door */
+      dogFace(junie, 0, HOUSE_Z, dt, 6); dogMove(junie, 0.6, YARD.z1 - 0.4, 2.4, dt);
+      dogFace(ollie, 0, HOUSE_Z, dt, 6); dogMove(ollie, -0.6, YARD.z1 - 0.4, 2.2, dt);
+      dogAnimate(junie, dt); dogAnimate(ollie, dt);
+      if (G.duskT > 2.2) showRecap();
+      return;
+    }
+
+    if (G.state === 'ending') {
+      /* the 700 ms between the fatal chomp and the JUNIE WINS card — everything holds */
+      junie.speed = 0; ollie.speed = 0;
+      dogAnimate(junie, dt); dogAnimate(ollie, dt);
+      return;
+    }
+
+    /* ---------------- PLAY ---------------- */
+    G.dayT += dt;
+    var pct = clamp(G.dayT / G.dayLen, 0, 1);
+    var fw = (pct * 100).toFixed(1) + '%';
+    if (fw !== lastFillW) { lastFillW = fw; elDayfill.style.width = fw; }
+    setSky(pct > 0.75 ? (pct - 0.75) / 0.25 * 0.45 : 0);
+    if (G.dayT >= G.dayLen && G.lives > 0) { endDay(); return; }
+    var hazN = liveHazards();
+
+    /* --- Ollie: wander → squat → drop --- */
+    if (G.ollieSquat > 0) {
+      G.ollieSquat -= dt;
+      ollie.speed = 0; ollie.hop = 0; ollie.pitch = -14;
+      if (G.ollieSquat <= 0) {
+        ollie.pitch = 0;
+        var px = ollie.x - Math.sin(ollie.heading) * 0.5;
+        var pz = ollie.z - Math.cos(ollie.heading) * 0.5;
+        var pp = obstPush(px, pz, 0.3);
+        hazards.push(makePoop(pp[0], pp[1])); sPoop(); hazN++;
+        G.ollieNext = G.D.ollieInt * rand(0.7, 1.3);
+        ollie.wp = null;
+      }
+    } else {
+      dogWander(ollie, G.D.wander, dt);
+      G.ollieNext -= dt;
+      if (G.ollieNext <= 0 && hazN < G.D.maxHaz) G.ollieSquat = 0.9;
+    }
+
+    /* --- plums --- */
+    G.plumNext -= dt;
+    if (G.plumNext <= 0 && hazN < G.D.maxHaz) {
+      var a = Math.random() * TAU, r = rand(1.4, TREE.r);
+      var lx = clamp(TREE.x + Math.cos(a) * r, YARD.x0 + 0.8, YARD.x1 - 0.8);
+      var lz = clamp(TREE.z + Math.sin(a) * r, YARD.z0 + 0.8, YARD.z1 - 0.8);
+      var lp = obstPush(lx, lz, 0.5);   /* keep it reachable — Junie can't enter obstacles */
+      hazards.push(makePlum(lp[0], lp[1], 3.2)); sPlum();
+      G.plumNext = G.D.plumInt * rand(0.7, 1.3);
+    }
+    for (var hi = 0; hi < hazards.length; hi++) {
+      var h = hazards[hi]; if (h.dead) continue;
+      h.age += dt;
+      if (h.type === 'plum' && !h.landed) {
+        h.vy -= 12 * dt; h.y += h.vy * dt;
+        if (h.y <= 0) { h.y = 0; h.landed = true; burst(h.x, 0.1, h.z); }
+        h.ent.setLocalPosition(h.x, h.y, h.z);
+        var ss = 0.22 * clamp(1 - h.y / 3.2, 0.2, 1);
+        h.sh.setLocalPosition(0, 0.011 - h.y, 0);
+        h.sh.setLocalScale(ss, 0.02, ss);
+      } else if (h.type === 'poop') {
+        h.ent.setLocalEulerAngles(0, (h.spin + h.age * 0.2) * 180 / Math.PI, 0);
+        var sc = 1 + Math.sin(h.age * 4) * 0.04;
+        h.ent.setLocalScale(sc, sc, sc);
+      }
+    }
+
+    /* --- Junie: notice → lock → chase → chomp --- */
+    if (G.junieChomp > 0) {
+      G.junieChomp -= dt; junie.speed = 0;
+      junie.hop = Math.sin((0.7 - G.junieChomp) / 0.7 * Math.PI) * 0.18;
+    } else {
+      junie.hop = 0;
+      if (!G.junieTarget || G.junieTarget.dead) {
+        G.junieTarget = nearestHazard(junie.x, junie.z);
+        G.junieLock = G.junieTarget ? G.D.lockOn : 0;
+      }
+      if (G.junieTarget && G.junieLock > 0) {
+        G.junieLock -= dt;
+        dogFace(junie, G.junieTarget.x, G.junieTarget.z, dt, 8);
+        junie.speed = 0;
+      } else if (G.junieTarget) {
+        dogFace(junie, G.junieTarget.x, G.junieTarget.z, dt, 9);
+        var jd = dogMove(junie, G.junieTarget.x, G.junieTarget.z, G.D.chase, dt);
+        if (jd < 0.45) eat(G.junieTarget);
+      } else {
+        dogWander(junie, 1.4, dt);
+      }
+    }
+
+    dogAnimate(junie, dt); dogAnimate(ollie, dt);
+
+    /* GC dead hazards */
+    for (var gi = hazards.length - 1; gi >= 0; gi--) if (hazards[gi].dead) hazards.splice(gi, 1);
+  });
+
+  function liveHazards() {
+    var n = 0; for (var i = 0; i < hazards.length; i++) if (!hazards[i].dead) n++; return n;
+  }
+
+  /* ---------------- UI wiring ---------------- */
+  $('startbtn').addEventListener('click', function (e) { e.stopPropagation(); audioUnlock(); startGame(); });
+  $('again').addEventListener('click', function (e) { e.stopPropagation(); startGame(); });
+  $('nextday').addEventListener('click', function (e) { e.stopPropagation(); nextDay(); });
+  document.addEventListener('visibilitychange', function () {
+    /* PlayCanvas drives the whole update loop off its own rAF; pausing that
+       (app.timeScale = 0) freezes gameplay, spawns and dogs together. */
+    if (document.hidden) {
+      app.timeScale = 0;
+      if (AC && AC.state === 'running') { try { AC.suspend(); } catch (e) {} }
+      if (G.state === 'play') toast('⏸ paused');
+    } else {
+      app.timeScale = 1;
+      audioUnlock();
+    }
+  });
+
+  /* ---------------- debug hook (for the Playwright test) ---------------- */
+  window.__PP3D = {
+    state: function () { return { state: G.state, score: G.score, lives: G.lives, day: G.day, hazards: liveHazards() }; },
+    start: startGame,
+    forceHazard: function () {
+      var p = randYardPoint(0.4); var h = makePoop(p[0], p[1]); hazards.push(h); return h;
+    },
+    scoopAll: function () {
+      var n = 0;
+      for (var i = 0; i < hazards.length; i++) if (!hazards[i].dead) { scoop(hazards[i], screenPos(hazards[i].x, 0.2, hazards[i].z)); n++; }
+      return n;
+    },
+    screenPos: function (h) { return screenPos(h.x, 0.2, h.z); },
+    firstHazard: function () {
+      for (var i = 0; i < hazards.length; i++) if (!hazards[i].dead) return hazards[i];
+      return null;
+    },
+    tap: handleTap,
+    dogs: function () { return { junie: { x: junie.x, z: junie.z }, ollie: { x: ollie.x, z: ollie.z } }; }
+  };
+
+  app.start();
+})();
+</script>
+</body>
+</html>

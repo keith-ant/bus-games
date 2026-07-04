@@ -94,6 +94,13 @@ mate-allowing — move; Good Dog gets a 350 ms budget; Top Dog gets 1200 ms, whi
 The engine + its debug API are exposed at `window.__BG_DEBUG.ych` while the game is
 mounted (see `CLAUDE.md`).
 
+### 🆕 Poop Patrol 3D (standalone)
+
+A separate low-poly **3D remake of game #1** built on the [PlayCanvas](https://playcanvas.com)
+WebGL engine lives in [`poop-patrol-3d/`](poop-patrol-3d/). It is **not** part of the
+single-file arcade and has its own (looser) rules — see
+[`poop-patrol-3d/README.md`](poop-patrol-3d/README.md).
+
 ## How to add a game
 
 Everything lives in `index.html`. The authoritative steps, from the
