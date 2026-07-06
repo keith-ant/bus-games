@@ -122,9 +122,9 @@ const HUMAN_MATE1 = '1q4/6/6/6/2k3/K5 b - - 0 1'; /* BLACK to move and mates in 
   const dbg = () => page.evaluate(() => ({ rafLoops: window.__BG_DEBUG.rafLoops, mounts: window.__BG_DEBUG.mounts, destroys: window.__BG_DEBUG.destroys }));
 
   /* ======================================================================================
-     (e) MENU — 3 real cards + 1 locked
+     (e) MENU — 4 real cards + 1 locked (v1.6: Dog Pile took the last free slot)
      ====================================================================================== */
-  check('menu: 3 real game cards', await page.locator('.gcard:not(.locked)').count() === 3, await page.locator('.gcard:not(.locked)').count());
+  check('menu: 4 real game cards', await page.locator('.gcard:not(.locked)').count() === 4, await page.locator('.gcard:not(.locked)').count());
   check('menu: exactly 1 locked "coming soon" card', await page.locator('.gcard.locked').count() === 1);
   check('menu: the Yard Chess card is visible', await page.locator('[data-id="yard-chess"]').isVisible());
   const ct = await page.locator('[data-id="yard-chess"]').textContent();

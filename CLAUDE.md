@@ -12,7 +12,8 @@ Rules for working in this repo. Keep them.
 - Add a game ONLY via another `BusGames.register({ id, title, blurb, badge, bestKey,
   drawThumb, mount })` block, placed ABOVE the final `BusGames.init()` call.
 - Scope all of the game's CSS under ONE unique class (game #1 uses `.jpp`,
-  game #2 "Snapshot Jigsaw" uses `.snj`, game #3 "Yard Chess" uses `.ych`).
+  game #2 "Snapshot Jigsaw" uses `.snj`, game #3 "Yard Chess" uses `.ych`,
+  game #4 "Dog Pile" uses `.dgp`).
 - Never modify another game's code. Never touch the menu DOM directly — the shell
   owns it.
 - `mount(root, api)` must return `{ destroy() }` that cancels its rAF loop, removes
@@ -88,12 +89,47 @@ Rules for working in this repo. Keep them.
   the raw engine at `.E`. ALL of these must be deleted in `destroy()`.
   `__BG_DEBUG.ychMaxFrameMs` tracks the worst rAF gap while the AI is thinking.
 
+## ⚠️ Dog Pile (game #4 — do not regress)
+- The core loop is **relative drag** (the sleeper moves by the pointer's DELTA × 1.15,
+  never teleports under the finger) + **stick-and-temperature**: attached dogs multiply
+  max drag speed by 0.72 each (floor 0.35) and heat the player
+  (+0.10 °F/s × n × (1 + 0.3(n−1))); with 0 attached the player cools by the night's
+  `cool` rate toward 98.6 °F and may NEVER go below it. 100.0 °F ends the RUN.
+  Temperature resets to 98.6 at the start of every night (it is unwinnable otherwise).
+- **Wiggle (shake-off) detector tuning lives in ONE place**: the `WIG` constant inside
+  game #4's `mount()` (`{AMP, WIN, REV_N, FILL, DECAY, IDLE}`): a stroke shorter than
+  `AMP` css px is ignored; a direction reversal only arms the meter once `REV_N`
+  reversals landed inside the `WIN` ms window; each armed reversal adds `FILL`
+  (1.0 = shake-off); the meter decays at `DECAY`/s after `IDLE` ms without a reversal.
+  `verify-dogpile.js` drives it with a REAL synthesized scribble — keep it passing.
+- Per-night difficulty is the step function `nightDiff(n)`
+  (`spawnInterval`, `maxDogs`, `lead`, `aimErr`, `chase`, `pounceCh`, `cool`, `airDur`)
+  and `nightLen(n)`; night N+1 must stay STRICTLY harder in at least `spawnInterval`
+  and `maxDogs` (the test asserts it).
+- Perf: the bedroom background AND the two full-screen overlay gradients (hot red
+  vignette, sunrise wash) are prerendered into offscreen canvases in `paintBG()` and
+  only ever blitted with `globalAlpha` — never re-create/fill a full-screen gradient
+  per frame (software rasterizers crawl). `__BG_DEBUG.dgpMaxFrameMs` (worst rAF gap)
+  is gated at < 80 ms with 4 dogs + particles.
+- While mounted, game #4 exposes at `window.__BG_DEBUG`:
+  `.dgp` = a LIVE object refreshed every frame
+  (`night, temp, attached, dogs[{name,state,x,y,vx,vy,frozen}], playerXY, state,
+  spawnIn, spawnInterval, maxDogs, lead, chaseSpeed, coolRate, maxSpeed, bounds,
+  wiggle, score, nightT, nightLen, peak, shakeoffs, dodges`), plus the hooks
+  `dgpAttach()` (force-attach a dog), `dgpShake()` (complete a wiggle),
+  `dgpEndNight()`, `dgpSetTemp(f)`, `dgpGrunt()` (force the neighbor),
+  `dgpSpawnChaser()` (put a dog on the bed in 'chase'), and `dgpMaxFrameMs`.
+  ALL of these must be deleted in `destroy()` (`verify-dogpile.js` asserts it).
+- The neighbor freeze is the mercy mechanic (identical in spirit to game #1): on a
+  grunt every non-attached, non-airborne dog gets `frozen = 1.2`; a frozen dog must
+  not move (the test asserts velocity ≈ 0).
+
 ## Mobile
 - Pointer events only; canvases scaled by `devicePixelRatio`; `touch-action: none` on
   play surfaces; pause on `visibilitychange`; tap targets at least 44px.
 
 ## Before you say anything is done
-- Run ALL SIX scripts in `tests/` and they must ALL pass with 0 page errors:
+- Run ALL SEVEN scripts in `tests/` and they must ALL pass with 0 page errors:
   `cd tests && PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers npm test`
   (see `tests/README.md`).
 - When you add a mechanic, add or extend a test for it.

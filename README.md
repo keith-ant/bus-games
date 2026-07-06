@@ -94,6 +94,52 @@ mate-allowing — move; Good Dog gets a 350 ms budget; Top Dog gets 1200 ms, whi
 The engine + its debug API are exposed at `window.__BG_DEBUG.ych` while the game is
 mounted (see `CLAUDE.md`).
 
+### 4. Dog Pile
+
+It is 2 AM (scoped CSS class `.dgp`). Top-down view of the bed — a Casper-style
+mattress (quilted white top, light-grey border band, a tiny blank grey tag at the foot),
+two pillows, a duvet with a folded-back edge, a nightstand with a glowing phone, and a
+moonlit window parallelogram falling across it all. You are the sleeper on the left.
+**Junie** (black lab, red collar) and **Ollie** (white goldendoodle, blue collar) keep
+jumping on you; later nights dream up duplicates ("Junie²", "Ollie²").
+
+- **Move by dragging anywhere** — the sleeper moves by your finger's *delta* (×1.15),
+  so your finger never covers the action. Works with a mouse too. Clamped to the
+  mattress (soft bump at the edge).
+- **The leap is dodged by position, not reflexes:** an off-bed dog flashes "!", then
+  leaps in an arc at *where you are heading* (it leads your velocity). While airborne
+  its landing spot is telegraphed by a pulsing paw-print reticle that shrinks until
+  touchdown — just don't be in it. A dog that misses trots after you (sleepily), can
+  do ONE short secondary pounce, then gives up, circles three times in a corner and
+  curls up as an obstacle before hopping off. 20% of the time a dog targets your
+  partner instead ("…your turn").
+- **The stick + temperature core:** a dog that lands on you ATTACHES (tail wagging,
+  little hearts — they're thrilled). Each attached dog slows your drag (×0.72 each,
+  floor ×0.35) and raises your body temperature (+0.10 °F/s for one, +0.26 for two,
+  +0.48 for three). With no dogs on you, you cool back toward 98.6. **100.0 °F = you
+  lose.** A big right-edge thermometer (red zone past 99.5, pulsing bulb), sweat, a
+  reddening vignette and a temperature-tracked heartbeat layer sell the panic.
+- **Shake them off by SCRIBBLING:** rapid back-and-forth strokes (≥4 direction
+  reversals inside 700 ms) fill a WIGGLE meter; full = the top dog pops off with a
+  "boof" (+ a tiny haptic), lands dazed for 1.5 s, then comes back for more. The first
+  attach of a session slow-mos for a second and teaches it.
+- **Nights are levels** (same UX as game #1's days): survive the moon-arc meter
+  (~35 s, −1 s per night, floor 24 s) → sunrise, birds, a 7:00 alarm and a recap card
+  with an escalating quip → "NIGHT N+1 →". Each night: dogs spawn faster, more of them
+  at once (cap 4), they lead your movement better, chase faster, pounce more, and you
+  cool slightly slower. Temperature resets each night; best night + best score persist
+  (`dgp_best_night`, `dgp_best_score`).
+- The unseen neighbor is STILL working out next door: every so often a muffled,
+  wobbly "(through the wall)" grunt bubble slides in and every non-attached,
+  non-airborne dog freezes for 1.2 s to listen — the mercy mechanic, exactly like
+  game #1. When Ollie lands on you there's a 30% chance he explains himself:
+  "I'M AM KEEPING YOU WARM".
+
+While mounted the game publishes a live debug/tuning object at `window.__BG_DEBUG.dgp`
+plus the hooks `dgpAttach()`, `dgpShake()`, `dgpEndNight()`, `dgpSetTemp(f)`,
+`dgpGrunt()`, `dgpSpawnChaser()` and the perf gauge `__BG_DEBUG.dgpMaxFrameMs`
+(all removed on destroy) — see `CLAUDE.md` and `tests/verify-dogpile.js`.
+
 ## How to add a game
 
 Everything lives in `index.html`. The authoritative steps, from the
@@ -141,6 +187,52 @@ cd tests && PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers npm test
 All six scripts must finish with 0 page errors.
 
 ## Changelog
+
+### v1.6 — 2026-07-06 — Dog Pile
+- **Game #4: Dog Pile** (scoped CSS class `.dgp`, one `BusGames.register()` block).
+  Night-time top-down bed survival: Junie and Ollie relentlessly jump onto the humans.
+  Relative-drag movement (the sleeper moves by the finger's delta ×1.15, clamped to the
+  mattress with a soft edge bump; mouse works too), leaps that lead your velocity but
+  telegraph their landing with a shrinking paw-print reticle, on-bed sleepy chases with
+  one secondary pounce, corner-circling curl-ups that become obstacles, and a 20%
+  "got your partner instead" breather.
+- **The stick + temperature mechanic.** Attached dogs are drawn stacked on you, wagging,
+  with hearts; each one slows your drag (×0.72 each, floor ×0.35) and heats you
+  (+0.10/+0.26/+0.48 °F/s for 1/2/3 dogs). Cooling is −0.15 °F/s toward 98.6 (never
+  below) with 0 attached. **100.0 °F ends the run** ("The dogs win. They always win.").
+  Shake dogs off by scribbling: the detector needs ≥4 direction reversals inside 700 ms
+  and ~0.7 s of vigorous input to fill the WIGGLE meter (tuning constants in the `WIG`
+  object inside the game). The first attach of a session slow-mos and teaches it.
+  Big right-edge thermometer (red zone past 99.5, pulsing bulb, numeric readout),
+  sweat particles, a prerendered red vignette, and a heartbeat layer whose rate tracks
+  the temperature and ducks out when you cool.
+- **Nights are levels**, mirroring game #1's days: a moon-arc progress meter
+  (35 s − 1 s/night, floor 24 s), a sunrise cutscene (birds + a flip-up 7:00 alarm),
+  a "NIGHT N SURVIVED" recap with escalating quips, and per-night scaling of spawn
+  interval, simultaneous dogs (1 → 4), leap lead accuracy, chase speed, pounce chance
+  and cooling rate. Temperature resets each night. `dgp_best_night` / `dgp_best_score`
+  persist via `api.save`.
+- The neighbor gag continues: muffled "(through the wall)" grunt bubbles + a low-passed
+  grunt synth; non-attached, non-airborne dogs freeze for 1.2 s. Ollie sometimes
+  announces "I'M AM KEEPING YOU WARM". All SFX (flump, boof, dazed birdies, heartbeat,
+  cooling sigh, morning birds/alarm, sad-trombone loss) are synthesized through the ONE
+  shared `api.audio.master`.
+- Perf: the bedroom is prerendered once per resize into an offscreen canvas, and the
+  full-screen red-vignette / sunrise-wash gradients are prerendered too (blitted with
+  `globalAlpha`, never re-filled per frame). `__BG_DEBUG.dgpMaxFrameMs` gates the worst
+  rAF gap at < 80 ms with 4 dogs + particles (measured ~17 ms, one vsync).
+- New `tests/verify-dogpile.js` (49 checks, 0 page errors): the new card + exactly one
+  locked slot, a synthetic relative touch-drag (direction + never-out-of-bounds), the
+  attach → strictly-rising temperature + slower max speed, the shake-off → strictly
+  falling temperature floored at 98.6, a GENUINE rapid pointer scribble detaching a dog
+  through the real wiggle detector, the neighbor bubble + dog freeze, the morning panel
+  + NIGHT 2 strictly harder (`spawnInterval` ↓, `maxDogs` ↑), the 4-dog perf gate, the
+  100.0 °F lose overlay + persisted bests, teardown/leak checks, and games #1–#3 still
+  launching. Mounted-only debug hooks: `__BG_DEBUG.dgp` (live) + `dgpAttach`,
+  `dgpShake`, `dgpEndNight`, `dgpSetTemp`, `dgpGrunt`, `dgpSpawnChaser`.
+- The last "coming soon" slot became the real card; exactly one locked slot is re-added
+  after it (the menu shows 4 real games + 1 locked). Existing-test changes: ONLY the
+  real-card-count literals in `verify-jigsaw.js` and `verify-chess.js` (3 → 4).
 
 ### v1.5 — 2026-06-27 — Junie vs Ollie: Yard Chess
 - **Game #3: Junie vs Ollie: Yard Chess.** Los Alamos chess (the real 1956 6×6 variant:
